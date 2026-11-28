@@ -97,7 +97,7 @@ final class TSMX_Pago_Reportado {
 			echo '<div class="tsmx-reportado woocommerce-info">' . esc_html(
 				sprintf(
 					/* translators: %s: clave de rastreo */
-					__( 'We received your payment notice (tracking key %s). We will confirm your order as soon as we verify the transfer.', 'spei-mexico-for-woocommerce' ),
+					__( 'We received your payment notice (tracking key %s). We will confirm your order as soon as we verify the transfer.', 'lion-systems-bank-transfers-for-spei' ),
 					$rastreo
 				)
 			) . '</div>';
@@ -107,20 +107,20 @@ final class TSMX_Pago_Reportado {
 		$hoy = wp_date( 'Y-m-d' );
 		?>
 		<form class="tsmx-formulario" method="post">
-			<h2><?php esc_html_e( 'Already made the transfer?', 'spei-mexico-for-woocommerce' ); ?></h2>
-			<p><?php esc_html_e( 'Enter the tracking key shown on your bank receipt. It helps us confirm your payment faster.', 'spei-mexico-for-woocommerce' ); ?></p>
+			<h2><?php esc_html_e( 'Already made the transfer?', 'lion-systems-bank-transfers-for-spei' ); ?></h2>
+			<p><?php esc_html_e( 'Enter the tracking key shown on your bank receipt. It helps us confirm your payment faster.', 'lion-systems-bank-transfers-for-spei' ); ?></p>
 			<p class="form-row form-row-wide">
-				<label for="tsmx_rastreo"><?php esc_html_e( 'Tracking key', 'spei-mexico-for-woocommerce' ); ?> <span class="required">*</span></label>
-				<input type="text" class="input-text" id="tsmx_rastreo" name="tsmx_rastreo" maxlength="30" required autocomplete="off" pattern="[A-Za-z0-9]{6,30}" title="<?php esc_attr_e( 'Between 6 and 30 letters or numbers, no spaces.', 'spei-mexico-for-woocommerce' ); ?>">
+				<label for="tsmx_rastreo"><?php esc_html_e( 'Tracking key', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
+				<input type="text" class="input-text" id="tsmx_rastreo" name="tsmx_rastreo" maxlength="30" required autocomplete="off" pattern="[A-Za-z0-9]{6,30}" title="<?php esc_attr_e( 'Between 6 and 30 letters or numbers, no spaces.', 'lion-systems-bank-transfers-for-spei' ); ?>">
 			</p>
 			<p class="form-row form-row-first">
-				<label for="tsmx_fecha"><?php esc_html_e( 'Transfer date', 'spei-mexico-for-woocommerce' ); ?> <span class="required">*</span></label>
+				<label for="tsmx_fecha"><?php esc_html_e( 'Transfer date', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
 				<input type="date" class="input-text" id="tsmx_fecha" name="tsmx_fecha" max="<?php echo esc_attr( $hoy ); ?>" value="<?php echo esc_attr( $hoy ); ?>" required>
 			</p>
 			<p class="form-row form-row-last">
-				<label for="tsmx_banco"><?php esc_html_e( 'Bank you paid from', 'spei-mexico-for-woocommerce' ); ?> <span class="required">*</span></label>
+				<label for="tsmx_banco"><?php esc_html_e( 'Bank you paid from', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
 				<select id="tsmx_banco" name="tsmx_banco" required>
-					<option value=""><?php esc_html_e( 'Choose your bank', 'spei-mexico-for-woocommerce' ); ?></option>
+					<option value=""><?php esc_html_e( 'Choose your bank', 'lion-systems-bank-transfers-for-spei' ); ?></option>
 					<?php foreach ( TSMX_Bancos::todas() as $clave_banco => $nombre_banco ) : ?>
 						<option value="<?php echo esc_attr( $clave_banco ); ?>"><?php echo esc_html( $nombre_banco ); ?></option>
 					<?php endforeach; ?>
@@ -129,7 +129,7 @@ final class TSMX_Pago_Reportado {
 			<input type="hidden" name="tsmx_pedido" value="<?php echo esc_attr( $order->get_id() ); ?>">
 			<input type="hidden" name="tsmx_llave" value="<?php echo esc_attr( $order->get_order_key() ); ?>">
 			<?php wp_nonce_field( 'tsmx_reportar_' . $order->get_id(), 'tsmx_nonce' ); ?>
-			<p class="tsmx-enviar"><button type="submit" class="button wp-element-button"><?php esc_html_e( 'Let the store know I paid', 'spei-mexico-for-woocommerce' ); ?></button></p>
+			<p class="tsmx-enviar"><button type="submit" class="button wp-element-button"><?php esc_html_e( 'Let the store know I paid', 'lion-systems-bank-transfers-for-spei' ); ?></button></p>
 		</form>
 		<?php
 	}
@@ -166,14 +166,14 @@ final class TSMX_Pago_Reportado {
 
 		$errores = array();
 		if ( ! preg_match( '/^[A-Z0-9]{6,30}$/', $rastreo ) ) {
-			$errores[] = __( 'The tracking key must have between 6 and 30 letters or numbers, without spaces.', 'spei-mexico-for-woocommerce' );
+			$errores[] = __( 'The tracking key must have between 6 and 30 letters or numbers, without spaces.', 'lion-systems-bank-transfers-for-spei' );
 		}
 		$f = DateTime::createFromFormat( '!Y-m-d', $fecha, wp_timezone() );
 		if ( ! $f || $f->format( 'Y-m-d' ) !== $fecha || $fecha > wp_date( 'Y-m-d' ) ) {
-			$errores[] = __( 'Check the transfer date.', 'spei-mexico-for-woocommerce' );
+			$errores[] = __( 'Check the transfer date.', 'lion-systems-bank-transfers-for-spei' );
 		}
 		if ( '' === $banco ) {
-			$errores[] = __( 'Enter the bank you paid from.', 'spei-mexico-for-woocommerce' );
+			$errores[] = __( 'Enter the bank you paid from.', 'lion-systems-bank-transfers-for-spei' );
 		}
 
 		if ( $errores ) {
@@ -191,7 +191,7 @@ final class TSMX_Pago_Reportado {
 		$order->add_order_note(
 			sprintf(
 				/* translators: 1: clave de rastreo, 2: fecha, 3: banco */
-				__( 'The customer reported their SPEI transfer. Tracking key: %1$s · Date: %2$s · Sending bank: %3$s. Verify it in Banxico\'s CEP before marking the order as paid.', 'spei-mexico-for-woocommerce' ),
+				__( 'The customer reported their SPEI transfer. Tracking key: %1$s · Date: %2$s · Sending bank: %3$s. Verify it in Banxico\'s CEP before marking the order as paid.', 'lion-systems-bank-transfers-for-spei' ),
 				$rastreo,
 				$fecha,
 				$banco
@@ -201,7 +201,7 @@ final class TSMX_Pago_Reportado {
 
 		self::avisar_tienda( $order, $rastreo, $fecha, $banco );
 
-		wc_add_notice( __( 'Thank you. We received your payment notice and will confirm your order as soon as we verify the transfer.', 'spei-mexico-for-woocommerce' ) );
+		wc_add_notice( __( 'Thank you. We received your payment notice and will confirm your order as soon as we verify the transfer.', 'lion-systems-bank-transfers-for-spei' ) );
 
 		// Regresa a la misma página: «Pedido recibido» (sirve a invitados) o «Mi cuenta → Pedido».
 		$destino = is_order_received_page() ? $order->get_checkout_order_received_url() : $order->get_view_order_url();
@@ -224,7 +224,7 @@ final class TSMX_Pago_Reportado {
 		}
 		$asunto = sprintf(
 			/* translators: %s: número de pedido */
-			__( 'SPEI payment reported for order %s', 'spei-mexico-for-woocommerce' ),
+			__( 'SPEI payment reported for order %s', 'lion-systems-bank-transfers-for-spei' ),
 			$order->get_order_number()
 		);
 		$cuerpo = implode(
@@ -232,13 +232,13 @@ final class TSMX_Pago_Reportado {
 			array(
 				$asunto,
 				'',
-				__( 'Tracking key', 'spei-mexico-for-woocommerce' ) . ': ' . $rastreo,
-				__( 'Date', 'spei-mexico-for-woocommerce' ) . ': ' . $fecha,
-				__( 'Sending bank', 'spei-mexico-for-woocommerce' ) . ': ' . $banco,
-				__( 'Expected amount', 'spei-mexico-for-woocommerce' ) . ': ' . wc_format_decimal( $order->get_total(), 2 ) . ' ' . $order->get_currency(),
+				__( 'Tracking key', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $rastreo,
+				__( 'Date', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $fecha,
+				__( 'Sending bank', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $banco,
+				__( 'Expected amount', 'lion-systems-bank-transfers-for-spei' ) . ': ' . wc_format_decimal( $order->get_total(), 2 ) . ' ' . $order->get_currency(),
 				'',
-				__( 'Verify the transfer in Banxico\'s CEP:', 'spei-mexico-for-woocommerce' ) . ' ' . self::URL_CEP,
-				__( 'Order:', 'spei-mexico-for-woocommerce' ) . ' ' . $order->get_edit_order_url(),
+				__( 'Verify the transfer in Banxico\'s CEP:', 'lion-systems-bank-transfers-for-spei' ) . ' ' . self::URL_CEP,
+				__( 'Order:', 'lion-systems-bank-transfers-for-spei' ) . ' ' . $order->get_edit_order_url(),
 			)
 		);
 		wp_mail( $para, $asunto, $cuerpo );
@@ -253,7 +253,7 @@ final class TSMX_Pago_Reportado {
 			&& wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController::class )->custom_orders_table_usage_is_enabled() ) {
 			$pantalla = wc_get_page_screen_id( 'shop-order' );
 		}
-		add_meta_box( 'tsmx-pago', __( 'SPEI transfer', 'spei-mexico-for-woocommerce' ), array( __CLASS__, 'contenido_caja' ), $pantalla, 'side', 'high' );
+		add_meta_box( 'tsmx-pago', __( 'SPEI transfer', 'lion-systems-bank-transfers-for-spei' ), array( __CLASS__, 'contenido_caja' ), $pantalla, 'side', 'high' );
 	}
 
 	/**
@@ -264,7 +264,7 @@ final class TSMX_Pago_Reportado {
 	public static function contenido_caja( $objeto ) {
 		$order = ( $objeto instanceof WP_Post ) ? wc_get_order( $objeto->ID ) : $objeto;
 		if ( ! $order instanceof WC_Order || TSMX_Gateway::ID !== $order->get_payment_method() ) {
-			echo '<p>' . esc_html__( 'This order was not paid by SPEI.', 'spei-mexico-for-woocommerce' ) . '</p>';
+			echo '<p>' . esc_html__( 'This order was not paid by SPEI.', 'lion-systems-bank-transfers-for-spei' ) . '</p>';
 			return;
 		}
 
@@ -272,12 +272,12 @@ final class TSMX_Pago_Reportado {
 		$vence   = (int) $order->get_meta( '_tsmx_vence' );
 
 		if ( '' === $rastreo ) {
-			echo '<p>' . esc_html__( 'The customer has not reported the payment yet.', 'spei-mexico-for-woocommerce' ) . '</p>';
+			echo '<p>' . esc_html__( 'The customer has not reported the payment yet.', 'lion-systems-bank-transfers-for-spei' ) . '</p>';
 			if ( $vence > 0 && $order->has_status( 'on-hold' ) ) {
 				echo '<p>' . esc_html(
 					sprintf(
 						/* translators: %s: fecha límite */
-						__( 'It will be cancelled automatically on %s if no payment is reported.', 'spei-mexico-for-woocommerce' ),
+						__( 'It will be cancelled automatically on %s if no payment is reported.', 'lion-systems-bank-transfers-for-spei' ),
 						TSMX_Gateway::fecha_legible( $vence )
 					)
 				) . '</p>';
@@ -288,18 +288,18 @@ final class TSMX_Pago_Reportado {
 		$pasarela = self::pasarela();
 		$clabe    = $pasarela ? TSMX_Clabe::normalizar( $pasarela->get_option( 'clabe' ) ) : '';
 		$datos    = array(
-			__( 'Tracking key', 'spei-mexico-for-woocommerce' ) => $rastreo,
-			__( 'Date', 'spei-mexico-for-woocommerce' )            => (string) $order->get_meta( '_tsmx_fecha' ),
-			__( 'Sending bank', 'spei-mexico-for-woocommerce' )     => (string) $order->get_meta( '_tsmx_banco_emisor' ),
-			__( 'Your CLABE', 'spei-mexico-for-woocommerce' )         => TSMX_Clabe::formatear( $clabe ),
-			__( 'Amount', 'spei-mexico-for-woocommerce' )            => wc_format_decimal( $order->get_total(), 2 ),
+			__( 'Tracking key', 'lion-systems-bank-transfers-for-spei' ) => $rastreo,
+			__( 'Date', 'lion-systems-bank-transfers-for-spei' )            => (string) $order->get_meta( '_tsmx_fecha' ),
+			__( 'Sending bank', 'lion-systems-bank-transfers-for-spei' )     => (string) $order->get_meta( '_tsmx_banco_emisor' ),
+			__( 'Your CLABE', 'lion-systems-bank-transfers-for-spei' )         => TSMX_Clabe::formatear( $clabe ),
+			__( 'Amount', 'lion-systems-bank-transfers-for-spei' )            => wc_format_decimal( $order->get_total(), 2 ),
 		);
 		echo '<ul>';
 		foreach ( $datos as $etiqueta => $valor ) {
 			echo '<li><strong>' . esc_html( $etiqueta ) . ':</strong> ' . esc_html( $valor ) . '</li>';
 		}
 		echo '</ul>';
-		echo '<p>' . esc_html__( 'Enter these details in Banxico\'s CEP. If the receipt is found, change the order to “Processing”.', 'spei-mexico-for-woocommerce' ) . '</p>';
-		echo '<p><a class="button" href="' . esc_url( self::URL_CEP ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open Banxico CEP', 'spei-mexico-for-woocommerce' ) . '</a></p>';
+		echo '<p>' . esc_html__( 'Enter these details in Banxico\'s CEP. If the receipt is found, change the order to “Processing”.', 'lion-systems-bank-transfers-for-spei' ) . '</p>';
+		echo '<p><a class="button" href="' . esc_url( self::URL_CEP ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open Banxico CEP', 'lion-systems-bank-transfers-for-spei' ) . '</a></p>';
 	}
 }

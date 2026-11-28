@@ -62,7 +62,7 @@ final class TSMX_Blocks extends AbstractPaymentMethodType {
 	 */
 	public function get_payment_method_data() {
 		return array(
-			'title'       => $this->get_setting( 'title', __( 'SPEI transfer', 'spei-mexico-for-woocommerce' ) ),
+			'title'       => $this->get_setting( 'title', __( 'SPEI transfer', 'lion-systems-bank-transfers-for-spei' ) ),
 			'description' => $this->get_setting( 'description' ),
 			'supports'    => array( 'products' ),
 		);

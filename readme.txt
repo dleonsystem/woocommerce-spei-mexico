@@ -1,14 +1,14 @@
-=== SPEI Mexico for WooCommerce ===
+=== Lion Systems Bank Transfers for SPEI and WooCommerce ===
 Contributors: dleon55
 Tags: spei, clabe, mexico, bank transfer, payment gateway
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept SPEI bank transfers to your Mexican CLABE with no gateway fees: clear instructions, auto-cancel and tracking keys to verify in Banxico CEP.
+Accept bank transfers through SPEI to your Mexican CLABE with no gateway fees: clear instructions, auto-cancel and tracking keys to verify in CEP.
 
 == Description ==
 
@@ -30,11 +30,10 @@ WooCommerce ships with "Direct bank transfer", but it is designed around IBAN an
 * An order screen box with everything you need to verify the transfer in Banxico's CEP (Comprobante Electrónico de Pago).
 * Compatible with the Cart and Checkout blocks and with High-Performance Order Storage (HPOS).
 * No gateway account, no per-transaction fees, and no data sent to third parties.
-* Includes Spanish (Mexico and Spain) translations.
 
 The method is only offered at checkout when the store currency is Mexican pesos (MXN).
 
-Built by [Lion Systems](https://www.lionsystems.com.mx/), Mexico.
+Built by [Lion Systems](https://www.lionsystems.com.mx/), Mexico. This is an independent plugin: it is not affiliated with, endorsed or sponsored by Banco de México (SPEI, CEP) or by WooCommerce / Automattic.
 
 == Installation ==
 
@@ -81,8 +80,13 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 
 == Changelog ==
 
+= 0.2.0 =
+* Renamed to "Lion Systems Bank Transfers for SPEI and WooCommerce" (slug and text domain: lion-systems-bank-transfers-for-spei).
+* Translations are no longer bundled; they are provided by translate.wordpress.org.
+* Plugin settings, orders and scheduled cancellations are kept: option names and order data did not change.
+
 = 0.1.1 =
-* Settings: short note about SPEI Mexico Pro (only when Pro is not installed).
+* Settings: short note about the Pro add-on (only when it is not installed).
 
 = 0.1.0 =
 * First release: SPEI payment method with validated CLABE, copyable instructions, automatic cancellation, tracking-key payment reports and Banxico CEP verification box.

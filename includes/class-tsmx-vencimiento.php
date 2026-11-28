@@ -13,6 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class TSMX_Vencimiento {
 
 	const HOOK  = 'tsmx_cancelar_si_no_pagado';
+	// Grupo de Action Scheduler: se conserva el nombre original para no separar acciones ya programadas.
 	const GRUPO = 'spei-mexico-for-woocommerce';
 
 	/**
@@ -46,10 +47,10 @@ final class TSMX_Vencimiento {
 		}
 
 		if ( '' !== (string) $order->get_meta( '_tsmx_rastreo' ) ) {
-			$order->add_order_note( __( 'Not cancelled automatically because the customer reported an SPEI payment. Verify it in Banxico\'s CEP.', 'spei-mexico-for-woocommerce' ) );
+			$order->add_order_note( __( 'Not cancelled automatically because the customer reported an SPEI payment. Verify it in Banxico\'s CEP.', 'lion-systems-bank-transfers-for-spei' ) );
 			return;
 		}
 
-		$order->update_status( 'cancelled', __( 'Cancelled automatically: the SPEI transfer was not received in time.', 'spei-mexico-for-woocommerce' ) );
+		$order->update_status( 'cancelled', __( 'Cancelled automatically: the SPEI transfer was not received in time.', 'lion-systems-bank-transfers-for-spei' ) );
 	}
 }

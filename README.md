@@ -1,4 +1,6 @@
-# SPEI México para WooCommerce (gratis)
+# Lion Systems Bank Transfers for SPEI and WooCommerce (gratis)
+
+> Antes «SPEI México para WooCommerce». Desde la 0.2.0 el slug y el *text domain* son `lion-systems-bank-transfers-for-spei` (cambio pedido por la revisión de wordpress.org). Plugin independiente: no está afiliado a Banco de México ni a WooCommerce.
 
 Cobra por **transferencia SPEI a tu CLABE** en tu tienda WooCommerce, sin comisiones de pasarela.
 Plugin de WordPress gratuito y de código abierto (GPLv2 o posterior), hecho en México por [Lion Systems](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=github&utm_medium=readme&utm_campaign=spei-gratis).
@@ -24,7 +26,7 @@ WooCommerce trae «Transferencia bancaria directa», pero está pensada para IBA
 - Si el cliente ya reportó su pago, el pedido no se cancela y te llega un correo.
 - Caja en el pedido con lo necesario para verificar la transferencia en el CEP de Banxico.
 - Checkout por bloques y clásico; compatible con HPOS.
-- En inglés, con traducción incluida a español de México y de España.
+- En inglés; las traducciones llegan desde translate.wordpress.org (los `.po` de español de México y España están en `translations/` para importarlos allí; no van en el ZIP).
 
 ## Instalación
 
@@ -55,14 +57,14 @@ El plugin no entra al portal de Banxico por ti: usa el servicio público tal com
 
 ```bash
 docker run --rm -v "$PWD":/app -w /app php:8.3-cli php tests/clabe-test.php   # prueba de la CLABE
-bin/empaquetar.sh                                                              # genera el ZIP instalable
+bin/empaquetar.sh                                                              # genera lion-systems-bank-transfers-for-spei.zip (sin .po/.mo ni archivos de desarrollo)
 ```
 
 Reportes de errores y propuestas: [Issues](../../issues).
 
 ---
 
-# SPEI Mexico for WooCommerce (free) — English
+# Lion Systems Bank Transfers for SPEI and WooCommerce (free) — English
 
 Accept **SPEI bank transfers to your Mexican CLABE** in WooCommerce with no gateway fees: clear payment instructions with copy buttons, CLABE validation, automatic cancellation of unpaid orders, and an "I already paid" form with the SPEI tracking key. Free and open source (GPLv2+).
 

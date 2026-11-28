@@ -8,3 +8,16 @@ bin
 .wordpress-org
 pro
 README.md
+translations
+languages
+*.po
+*.mo
+*.pot
+.claude
+.github
+node_modules
+vendor
+composer.json
+composer.lock
+phpcs.xml
+phpcs.xml.dist
