@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:          Lion Systems Bank Transfers for SPEI and WooCommerce
+ * Plugin Name:          Lion Systems Bank Transfers for SPEI
  * Plugin URI:           https://www.lionsystems.com.mx/plugins/spei-woocommerce
  * Description:          Accept bank transfers through SPEI to your Mexican CLABE: clear instructions with copy buttons, order-number reference, automatic cancellation of unpaid orders and tracking-key reports to verify in Banxico's CEP.
  * Version:              0.2.0

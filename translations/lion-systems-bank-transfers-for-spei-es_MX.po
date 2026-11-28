@@ -3,7 +3,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: es_MX\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Project-Id-Version: Lion Systems Bank Transfers for SPEI and WooCommerce 0.2.0\n"
+"Project-Id-Version: Lion Systems Bank Transfers for SPEI 0.2.0\n"
 
 msgid "Accept SPEI bank transfer payments"
 msgstr "Aceptar pagos por transferencia SPEI"
@@ -213,8 +213,8 @@ msgstr "Ejemplo: BBVA, Banorte, Santander. Si lo dejas vacío, se toma de tu CLA
 msgid "Many SPEI orders?"
 msgstr "¿Muchos pedidos por SPEI?"
 
-msgid "The Pro add-on by Lion Systems validates the reported payments in batch with Banxico’s CEP and marks the confirmed orders as paid."
-msgstr "El complemento Pro de Lion Systems valida por lotes con el CEP de Banxico los pagos reportados y marca como pagados los pedidos confirmados."
+msgid "Lion Systems SPEI Pro validates the reported payments in batch with Banxico’s CEP and marks the confirmed orders as paid."
+msgstr "Lion Systems SPEI Pro valida por lotes con el CEP de Banxico los pagos reportados y marca como pagados los pedidos confirmados."
 
 msgid "Learn more"
 msgstr "Conoce más"

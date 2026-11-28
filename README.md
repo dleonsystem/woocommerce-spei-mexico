@@ -1,6 +1,6 @@
-# Lion Systems Bank Transfers for SPEI and WooCommerce (gratis)
+# Lion Systems Bank Transfers for SPEI (gratis)
 
-> Antes «SPEI México para WooCommerce». Desde la 0.2.0 el slug y el *text domain* son `lion-systems-bank-transfers-for-spei` (cambio pedido por la revisión de wordpress.org). Plugin independiente: no está afiliado a Banco de México ni a WooCommerce.
+> Antes «SPEI México para WooCommerce» (y la Pro, «SPEI México Pro»). Desde la 0.2.0 el slug y el *text domain* son `lion-systems-bank-transfers-for-spei` (cambio pedido por la revisión de wordpress.org). Plugin independiente: no está afiliado a Banco de México ni a WooCommerce.
 
 Cobra por **transferencia SPEI a tu CLABE** en tu tienda WooCommerce, sin comisiones de pasarela.
 Plugin de WordPress gratuito y de código abierto (GPLv2 o posterior), hecho en México por [Lion Systems](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=github&utm_medium=readme&utm_campaign=spei-gratis).
@@ -36,10 +36,10 @@ WooCommerce trae «Transferencia bancaria directa», pero está pensada para IBA
 
 Requisitos: WordPress 6.5+, WooCommerce, PHP 7.4+ y moneda MXN.
 
-## ¿Quieres que los pagos se confirmen solos? → SPEI México Pro
+## ¿Quieres que los pagos se confirmen solos? → Lion Systems SPEI Pro
 
 La versión gratuita deja todo listo para que verifiques cada transferencia a mano en el CEP de Banxico.
-**SPEI México Pro** valida los pagos por lotes, sin revisar pedido por pedido:
+**Lion Systems SPEI Pro** valida los pagos por lotes, sin revisar pedido por pedido:
 
 1. El plugin arma el archivo con todos los pagos reportados (hasta 500).
 2. Lo subes a la consulta de comprobantes por lotes del CEP de Banxico.
@@ -49,7 +49,7 @@ La versión gratuita deja todo listo para que verifiques cada transferencia a ma
 El plugin no entra al portal de Banxico por ti: usa el servicio público tal como lo describe su guía de operación.
 
 **$800.40 MXN al año (IVA incluido), licencia por tienda.** Factura disponible.
-👉 [Ver SPEI México Pro](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=github&utm_medium=readme&utm_campaign=spei-pro)
+👉 [Ver Lion Systems SPEI Pro](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=github&utm_medium=readme&utm_campaign=spei-pro)
 
 ¿Necesitas ayuda para instalarlo o adaptar tu tienda? Escríbenos a soporte@lionsystems.com.mx.
 
@@ -64,8 +64,8 @@ Reportes de errores y propuestas: [Issues](../../issues).
 
 ---
 
-# Lion Systems Bank Transfers for SPEI and WooCommerce (free) — English
+# Lion Systems Bank Transfers for SPEI (free) — English
 
 Accept **SPEI bank transfers to your Mexican CLABE** in WooCommerce with no gateway fees: clear payment instructions with copy buttons, CLABE validation, automatic cancellation of unpaid orders, and an "I already paid" form with the SPEI tracking key. Free and open source (GPLv2+).
 
-Need batch payment validation against Banxico's CEP (you upload the batch file and Banxico's ZIP; matching orders are marked paid)? See [SPEI Mexico Pro](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=github&utm_medium=readme&utm_campaign=spei-pro).
+Need batch payment validation against Banxico's CEP (you upload the batch file and Banxico's ZIP; matching orders are marked paid)? See [Lion Systems SPEI Pro](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=github&utm_medium=readme&utm_campaign=spei-pro).

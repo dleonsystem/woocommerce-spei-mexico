@@ -1,4 +1,4 @@
-=== Lion Systems Bank Transfers for SPEI and WooCommerce ===
+=== Lion Systems Bank Transfers for SPEI ===
 Contributors: dleon55
 Tags: spei, clabe, mexico, bank transfer, payment gateway
 Requires at least: 6.5
@@ -81,12 +81,12 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 == Changelog ==
 
 = 0.2.0 =
-* Renamed to "Lion Systems Bank Transfers for SPEI and WooCommerce" (slug and text domain: lion-systems-bank-transfers-for-spei).
+* Renamed to "Lion Systems Bank Transfers for SPEI" (slug and text domain: lion-systems-bank-transfers-for-spei).
 * Translations are no longer bundled; they are provided by translate.wordpress.org.
 * Plugin settings, orders and scheduled cancellations are kept: option names and order data did not change.
 
 = 0.1.1 =
-* Settings: short note about the Pro add-on (only when it is not installed).
+* Settings: short note about Lion Systems SPEI Pro (only when it is not installed).
 
 = 0.1.0 =
 * First release: SPEI payment method with validated CLABE, copyable instructions, automatic cancellation, tracking-key payment reports and Banxico CEP verification box.
