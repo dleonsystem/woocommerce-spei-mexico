@@ -19,8 +19,8 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	 */
 	public function __construct() {
 		$this->id                 = self::ID;
-		$this->method_title       = __( 'SPEI transfer', 'spei-mexico-for-woocommerce' );
-		$this->method_description = __( 'The customer pays by SPEI transfer to your CLABE using the order number as reference. The order stays “On hold” until you confirm the deposit and is cancelled automatically if it is not paid in time.', 'spei-mexico-for-woocommerce' );
+		$this->method_title       = __( 'SPEI transfer', 'lion-systems-bank-transfers-for-spei' );
+		$this->method_description = __( 'The customer pays by SPEI transfer to your CLABE using the order number as reference. The order stays “On hold” until you confirm the deposit and is cancelled automatically if it is not paid in time.', 'lion-systems-bank-transfers-for-spei' );
 		$this->has_fields         = false;
 		$this->supports           = array( 'products' );
 
@@ -79,49 +79,49 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	public function init_form_fields() {
 		$this->form_fields = array(
 			'enabled'      => array(
-				'title'   => __( 'Enable', 'spei-mexico-for-woocommerce' ),
+				'title'   => __( 'Enable', 'lion-systems-bank-transfers-for-spei' ),
 				'type'    => 'checkbox',
-				'label'   => __( 'Accept SPEI bank transfer payments', 'spei-mexico-for-woocommerce' ),
+				'label'   => __( 'Accept SPEI bank transfer payments', 'lion-systems-bank-transfers-for-spei' ),
 				'default' => 'no',
 			),
 			'title'        => array(
-				'title'   => __( 'Checkout title', 'spei-mexico-for-woocommerce' ),
+				'title'   => __( 'Checkout title', 'lion-systems-bank-transfers-for-spei' ),
 				'type'    => 'text',
-				'default' => __( 'SPEI transfer', 'spei-mexico-for-woocommerce' ),
+				'default' => __( 'SPEI transfer', 'lion-systems-bank-transfers-for-spei' ),
 			),
 			'description'  => array(
-				'title'   => __( 'Checkout description', 'spei-mexico-for-woocommerce' ),
+				'title'   => __( 'Checkout description', 'lion-systems-bank-transfers-for-spei' ),
 				'type'    => 'textarea',
-				'default' => __( 'After placing your order you will see the CLABE and the reference to transfer from your banking app. We ship your order as soon as we confirm the deposit.', 'spei-mexico-for-woocommerce' ),
+				'default' => __( 'After placing your order you will see the CLABE and the reference to transfer from your banking app. We ship your order as soon as we confirm the deposit.', 'lion-systems-bank-transfers-for-spei' ),
 			),
 			'banco'        => array(
-				'title'       => __( 'Bank', 'spei-mexico-for-woocommerce' ),
+				'title'       => __( 'Bank', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'text',
-				'description' => __( 'For example: BBVA, Banorte, Santander. If empty, it is taken from your CLABE.', 'spei-mexico-for-woocommerce' ),
+				'description' => __( 'For example: BBVA, Banorte, Santander. If empty, it is taken from your CLABE.', 'lion-systems-bank-transfers-for-spei' ),
 				'default'     => '',
 			),
 			'beneficiario' => array(
-				'title'       => __( 'Beneficiary', 'spei-mexico-for-woocommerce' ),
+				'title'       => __( 'Beneficiary', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'text',
-				'description' => __( 'Name or business name of the account holder, exactly as the bank shows it.', 'spei-mexico-for-woocommerce' ),
+				'description' => __( 'Name or business name of the account holder, exactly as the bank shows it.', 'lion-systems-bank-transfers-for-spei' ),
 				'default'     => '',
 			),
 			'clabe'        => array(
-				'title'       => __( 'CLABE (18 digits)', 'spei-mexico-for-woocommerce' ),
+				'title'       => __( 'CLABE (18 digits)', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'text',
-				'description' => __( 'The check digit is validated to prevent typing mistakes.', 'spei-mexico-for-woocommerce' ),
+				'description' => __( 'The check digit is validated to prevent typing mistakes.', 'lion-systems-bank-transfers-for-spei' ),
 				'default'     => '',
 			),
 			'rfc'          => array(
-				'title'       => __( 'RFC (optional)', 'spei-mexico-for-woocommerce' ),
+				'title'       => __( 'RFC (optional)', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'text',
-				'description' => __( 'Some banks ask for it when the customer adds your account as a recipient.', 'spei-mexico-for-woocommerce' ),
+				'description' => __( 'Some banks ask for it when the customer adds your account as a recipient.', 'lion-systems-bank-transfers-for-spei' ),
 				'default'     => '',
 			),
 			'horas_limite' => array(
-				'title'             => __( 'Hours to pay', 'spei-mexico-for-woocommerce' ),
+				'title'             => __( 'Hours to pay', 'lion-systems-bank-transfers-for-spei' ),
 				'type'              => 'number',
-				'description'       => __( 'If no payment is reported within this time, the order is cancelled and stock is released. 0 = never cancel.', 'spei-mexico-for-woocommerce' ),
+				'description'       => __( 'If no payment is reported within this time, the order is cancelled and stock is released. 0 = never cancel.', 'lion-systems-bank-transfers-for-spei' ),
 				'default'           => '48',
 				'custom_attributes' => array(
 					'min'  => '0',
@@ -130,19 +130,19 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 				),
 			),
 			'instrucciones' => array(
-				'title'       => __( 'Additional instructions (optional)', 'spei-mexico-for-woocommerce' ),
+				'title'       => __( 'Additional instructions (optional)', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'textarea',
-				'description' => __( 'Shown on the order received page and in the order email.', 'spei-mexico-for-woocommerce' ),
+				'description' => __( 'Shown on the order received page and in the order email.', 'lion-systems-bank-transfers-for-spei' ),
 				'default'     => '',
 			),
 		);
 		if ( ! class_exists( 'TSMXP_Lotes' ) ) {
 			$this->form_fields['tsmx_pro'] = array(
-				'title'       => __( 'Many SPEI orders?', 'spei-mexico-for-woocommerce' ),
+				'title'       => __( 'Many SPEI orders?', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'title',
 				'description' => sprintf(
-					/* translators: %s: URL of the SPEI Mexico Pro page. */
-					__( 'SPEI Mexico Pro validates the reported payments in batch with Banxico’s CEP and marks the confirmed orders as paid. <a href="%s" target="_blank" rel="noopener noreferrer">Learn more</a>', 'spei-mexico-for-woocommerce' ),
+					/* translators: %s: URL of the Lion Systems Pro add-on page. */
+					__( 'The Pro add-on by Lion Systems validates the reported payments in batch with Banxico’s CEP and marks the confirmed orders as paid. <a href="%s" target="_blank" rel="noopener noreferrer">Learn more</a>', 'lion-systems-bank-transfers-for-spei' ),
 					esc_url( 'https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=plugin&utm_medium=ajustes&utm_campaign=spei-pro' )
 				),
 			);
@@ -159,7 +159,7 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	public function validate_clabe_field( $key, $value ) {
 		$clabe = TSMX_Clabe::normalizar( $value );
 		if ( '' !== $clabe && ! TSMX_Clabe::es_valida( $clabe ) ) {
-			WC_Admin_Settings::add_error( __( 'The CLABE is not valid: check that it has exactly 18 digits. The CLABE change was not saved.', 'spei-mexico-for-woocommerce' ) );
+			WC_Admin_Settings::add_error( __( 'The CLABE is not valid: check that it has exactly 18 digits. The CLABE change was not saved.', 'lion-systems-bank-transfers-for-spei' ) );
 			return $this->get_option( 'clabe' );
 		}
 		return $clabe;
@@ -219,7 +219,7 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 		}
 
 		// Al pasar a «En espera» WooCommerce aparta el inventario.
-		$order->update_status( 'on-hold', __( 'Awaiting SPEI transfer.', 'spei-mexico-for-woocommerce' ) );
+		$order->update_status( 'on-hold', __( 'Awaiting SPEI transfer.', 'lion-systems-bank-transfers-for-spei' ) );
 
 		if ( WC()->cart ) {
 			WC()->cart->empty_cart();
@@ -248,7 +248,7 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 			'monto'        => $order->get_total(),
 			'concepto'     => sprintf(
 				/* translators: %s: número de pedido */
-				__( 'Order %s', 'spei-mexico-for-woocommerce' ),
+				__( 'Order %s', 'lion-systems-bank-transfers-for-spei' ),
 				$numero
 			),
 			'referencia'   => '',
@@ -298,22 +298,22 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	public function imprimir_instrucciones( $order ) {
 		$d     = $this->datos_pago( $order );
 		$filas = array(
-			array( __( 'Bank', 'spei-mexico-for-woocommerce' ), $d['banco'], '' ),
-			array( __( 'Beneficiary', 'spei-mexico-for-woocommerce' ), $d['beneficiario'], $d['beneficiario'] ),
-			array( __( 'CLABE', 'spei-mexico-for-woocommerce' ), TSMX_Clabe::formatear( $d['clabe'] ), $d['clabe'] ),
-			array( __( 'Exact amount', 'spei-mexico-for-woocommerce' ), wc_price( $d['monto'], array( 'currency' => $order->get_currency() ) ), wc_format_decimal( $d['monto'], 2 ) ),
-			array( __( 'Payment concept', 'spei-mexico-for-woocommerce' ), $d['concepto'], $d['concepto'] ),
+			array( __( 'Bank', 'lion-systems-bank-transfers-for-spei' ), $d['banco'], '' ),
+			array( __( 'Beneficiary', 'lion-systems-bank-transfers-for-spei' ), $d['beneficiario'], $d['beneficiario'] ),
+			array( __( 'CLABE', 'lion-systems-bank-transfers-for-spei' ), TSMX_Clabe::formatear( $d['clabe'] ), $d['clabe'] ),
+			array( __( 'Exact amount', 'lion-systems-bank-transfers-for-spei' ), wc_price( $d['monto'], array( 'currency' => $order->get_currency() ) ), wc_format_decimal( $d['monto'], 2 ) ),
+			array( __( 'Payment concept', 'lion-systems-bank-transfers-for-spei' ), $d['concepto'], $d['concepto'] ),
 		);
 		if ( '' !== $d['referencia'] ) {
-			$filas[] = array( __( 'Numeric reference', 'spei-mexico-for-woocommerce' ), $d['referencia'], $d['referencia'] );
+			$filas[] = array( __( 'Numeric reference', 'lion-systems-bank-transfers-for-spei' ), $d['referencia'], $d['referencia'] );
 		}
 		if ( '' !== $d['rfc'] ) {
-			$filas[] = array( __( 'RFC', 'spei-mexico-for-woocommerce' ), $d['rfc'], '' );
+			$filas[] = array( __( 'RFC', 'lion-systems-bank-transfers-for-spei' ), $d['rfc'], '' );
 		}
 
 		echo '<section class="tsmx-instrucciones">';
-		echo '<h2>' . esc_html__( 'SPEI transfer details', 'spei-mexico-for-woocommerce' ) . '</h2>';
-		echo '<p>' . esc_html__( 'From your banking app, transfer the exact amount to this CLABE and type the payment concept exactly as shown. That is how we identify your payment.', 'spei-mexico-for-woocommerce' ) . '</p>';
+		echo '<h2>' . esc_html__( 'SPEI transfer details', 'lion-systems-bank-transfers-for-spei' ) . '</h2>';
+		echo '<p>' . esc_html__( 'From your banking app, transfer the exact amount to this CLABE and type the payment concept exactly as shown. That is how we identify your payment.', 'lion-systems-bank-transfers-for-spei' ) . '</p>';
 		echo '<table class="tsmx-datos"><tbody>';
 		foreach ( $filas as $fila ) {
 			if ( '' === (string) $fila[1] ) {
@@ -321,7 +321,7 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 			}
 			echo '<tr><th scope="row">' . esc_html( $fila[0] ) . '</th><td>' . wp_kses_post( $fila[1] );
 			if ( '' !== $fila[2] ) {
-				echo ' <button type="button" class="button tsmx-copiar" data-valor="' . esc_attr( $fila[2] ) . '" data-copiado="' . esc_attr__( 'Copied', 'spei-mexico-for-woocommerce' ) . '">' . esc_html__( 'Copy', 'spei-mexico-for-woocommerce' ) . '</button>';
+				echo ' <button type="button" class="button tsmx-copiar" data-valor="' . esc_attr( $fila[2] ) . '" data-copiado="' . esc_attr__( 'Copied', 'lion-systems-bank-transfers-for-spei' ) . '">' . esc_html__( 'Copy', 'lion-systems-bank-transfers-for-spei' ) . '</button>';
 			}
 			echo '</td></tr>';
 		}
@@ -331,7 +331,7 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 			echo '<p class="tsmx-vence"><strong>' . esc_html(
 				sprintf(
 					/* translators: %s: fecha y hora límite */
-					__( 'Pay before %s. After that the order is cancelled automatically.', 'spei-mexico-for-woocommerce' ),
+					__( 'Pay before %s. After that the order is cancelled automatically.', 'lion-systems-bank-transfers-for-spei' ),
 					self::fecha_legible( $d['vence'] )
 				)
 			) . '</strong></p>';
@@ -358,24 +358,24 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 		$d = $this->datos_pago( $order );
 
 		$lineas = array(
-			__( 'SPEI transfer details', 'spei-mexico-for-woocommerce' ),
-			__( 'Bank', 'spei-mexico-for-woocommerce' ) . ': ' . $d['banco'],
-			__( 'Beneficiary', 'spei-mexico-for-woocommerce' ) . ': ' . $d['beneficiario'],
-			__( 'CLABE', 'spei-mexico-for-woocommerce' ) . ': ' . TSMX_Clabe::formatear( $d['clabe'] ),
-			__( 'Exact amount', 'spei-mexico-for-woocommerce' ) . ': ' . html_entity_decode( wp_strip_all_tags( wc_price( $d['monto'], array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ),
-			__( 'Payment concept', 'spei-mexico-for-woocommerce' ) . ': ' . $d['concepto'],
+			__( 'SPEI transfer details', 'lion-systems-bank-transfers-for-spei' ),
+			__( 'Bank', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $d['banco'],
+			__( 'Beneficiary', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $d['beneficiario'],
+			__( 'CLABE', 'lion-systems-bank-transfers-for-spei' ) . ': ' . TSMX_Clabe::formatear( $d['clabe'] ),
+			__( 'Exact amount', 'lion-systems-bank-transfers-for-spei' ) . ': ' . html_entity_decode( wp_strip_all_tags( wc_price( $d['monto'], array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ),
+			__( 'Payment concept', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $d['concepto'],
 		);
 		if ( '' !== $d['referencia'] ) {
-			$lineas[] = __( 'Numeric reference', 'spei-mexico-for-woocommerce' ) . ': ' . $d['referencia'];
+			$lineas[] = __( 'Numeric reference', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $d['referencia'];
 		}
 		if ( $d['vence'] > 0 ) {
 			$lineas[] = sprintf(
 				/* translators: %s: fecha y hora límite */
-				__( 'Pay before %s or the order will be cancelled.', 'spei-mexico-for-woocommerce' ),
+				__( 'Pay before %s or the order will be cancelled.', 'lion-systems-bank-transfers-for-spei' ),
 				self::fecha_legible( $d['vence'] )
 			);
 		}
-		$aviso = __( 'After paying, open your order and enter the transfer tracking key so we can confirm it faster.', 'spei-mexico-for-woocommerce' );
+		$aviso = __( 'After paying, open your order and enter the transfer tracking key so we can confirm it faster.', 'lion-systems-bank-transfers-for-spei' );
 		$url   = $order->get_checkout_order_received_url();
 
 		if ( $plain_text ) {
@@ -385,7 +385,9 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 
 		$titulo = array_shift( $lineas );
 		echo '<h2>' . esc_html( $titulo ) . '</h2><p>';
-		echo implode( '<br>', array_map( 'esc_html', $lineas ) );
-		echo '</p><p>' . esc_html( $aviso ) . ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Report my payment', 'spei-mexico-for-woocommerce' ) . '</a></p>';
+		foreach ( $lineas as $i => $linea ) {
+			echo ( $i > 0 ? '<br>' : '' ) . esc_html( $linea );
+		}
+		echo '</p><p>' . esc_html( $aviso ) . ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Report my payment', 'lion-systems-bank-transfers-for-spei' ) . '</a></p>';
 	}
 }
