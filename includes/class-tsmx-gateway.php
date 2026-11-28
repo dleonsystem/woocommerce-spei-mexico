@@ -140,11 +140,9 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 			$this->form_fields['tsmx_pro'] = array(
 				'title'       => __( 'Many SPEI orders?', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'title',
-				'description' => sprintf(
-					/* translators: %s: URL of the Lion Systems Pro add-on page. */
-					__( 'The Pro add-on by Lion Systems validates the reported payments in batch with Banxico’s CEP and marks the confirmed orders as paid. <a href="%s" target="_blank" rel="noopener noreferrer">Learn more</a>', 'lion-systems-bank-transfers-for-spei' ),
-					esc_url( 'https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=plugin&utm_medium=ajustes&utm_campaign=spei-pro' )
-				),
+				'description' => esc_html__( 'The Pro add-on by Lion Systems validates the reported payments in batch with Banxico’s CEP and marks the confirmed orders as paid.', 'lion-systems-bank-transfers-for-spei' )
+					. ' <a href="' . esc_url( 'https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=plugin&utm_medium=ajustes&utm_campaign=spei-pro' ) . '" target="_blank" rel="noopener noreferrer">'
+					. esc_html__( 'Learn more', 'lion-systems-bank-transfers-for-spei' ) . '</a>',
 			);
 		}
 	}
