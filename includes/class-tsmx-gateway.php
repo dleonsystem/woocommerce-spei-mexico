@@ -94,29 +94,21 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 				'type'    => 'textarea',
 				'default' => __( 'After placing your order you will see the CLABE and the reference to transfer from your banking app. We ship your order as soon as we confirm the deposit.', 'lion-systems-bank-transfers-for-spei' ),
 			),
-			'banco'        => array(
-				'title'       => __( 'Bank', 'lion-systems-bank-transfers-for-spei' ),
-				'type'        => 'text',
-				'description' => __( 'For example: BBVA, Banorte, Santander. If empty, it is taken from your CLABE.', 'lion-systems-bank-transfers-for-spei' ),
-				'default'     => '',
+			'banco'        => self::campo_texto(
+				__( 'Bank', 'lion-systems-bank-transfers-for-spei' ),
+				__( 'For example: BBVA, Banorte, Santander. If empty, it is taken from your CLABE.', 'lion-systems-bank-transfers-for-spei' )
 			),
-			'beneficiario' => array(
-				'title'       => __( 'Beneficiary', 'lion-systems-bank-transfers-for-spei' ),
-				'type'        => 'text',
-				'description' => __( 'Name or business name of the account holder, exactly as the bank shows it.', 'lion-systems-bank-transfers-for-spei' ),
-				'default'     => '',
+			'beneficiario' => self::campo_texto(
+				__( 'Beneficiary', 'lion-systems-bank-transfers-for-spei' ),
+				__( 'Name or business name of the account holder, exactly as the bank shows it.', 'lion-systems-bank-transfers-for-spei' )
 			),
-			'clabe'        => array(
-				'title'       => __( 'CLABE (18 digits)', 'lion-systems-bank-transfers-for-spei' ),
-				'type'        => 'text',
-				'description' => __( 'The check digit is validated to prevent typing mistakes.', 'lion-systems-bank-transfers-for-spei' ),
-				'default'     => '',
+			'clabe'        => self::campo_texto(
+				__( 'CLABE (18 digits)', 'lion-systems-bank-transfers-for-spei' ),
+				__( 'The check digit is validated to prevent typing mistakes.', 'lion-systems-bank-transfers-for-spei' )
 			),
-			'rfc'          => array(
-				'title'       => __( 'RFC (optional)', 'lion-systems-bank-transfers-for-spei' ),
-				'type'        => 'text',
-				'description' => __( 'Some banks ask for it when the customer adds your account as a recipient.', 'lion-systems-bank-transfers-for-spei' ),
-				'default'     => '',
+			'rfc'          => self::campo_texto(
+				__( 'RFC (optional)', 'lion-systems-bank-transfers-for-spei' ),
+				__( 'Some banks ask for it when the customer adds your account as a recipient.', 'lion-systems-bank-transfers-for-spei' )
 			),
 			'horas_limite' => array(
 				'title'             => __( 'Hours to pay', 'lion-systems-bank-transfers-for-spei' ),
@@ -145,6 +137,22 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 					. esc_html__( 'Learn more', 'lion-systems-bank-transfers-for-spei' ) . '</a>',
 			);
 		}
+	}
+
+	/**
+	 * Campo de texto de ajustes, vacío por omisión.
+	 *
+	 * @param string $titulo      Etiqueta.
+	 * @param string $descripcion Ayuda debajo del campo.
+	 * @return array
+	 */
+	private static function campo_texto( $titulo, $descripcion ) {
+		return array(
+			'title'       => $titulo,
+			'type'        => 'text',
+			'description' => $descripcion,
+			'default'     => '',
+		);
 	}
 
 	/**
