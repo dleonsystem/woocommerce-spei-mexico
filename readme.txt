@@ -4,7 +4,7 @@ Tags: spei, clabe, mexico, bank transfer, payment gateway
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,16 @@ WooCommerce ships with "Direct bank transfer", but it is designed around IBAN an
 
 The method is only offered at checkout when the store currency is Mexican pesos (MXN).
 
+**Lion Systems SPEI Pro (optional paid add-on)**
+
+Everything above is free and stays free. If you receive many SPEI payments a day, the separate Pro add-on verifies them in batches instead of one by one:
+
+* Builds the file with all reported payments (up to 500) for Banxico's batch CEP lookup.
+* You upload the ZIP that Banxico returns, and orders whose receipt matches the amount and your CLABE are marked as paid. The rest stay on hold with a note.
+* It uses Banxico's public service as described in its operating guide and never logs into Banxico for you.
+
+The Pro add-on is sold separately ($690 MXN + VAT per store per year) at [lionsystems.com.mx](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=wporg&utm_medium=readme&utm_campaign=spei-pro). This free plugin never limits features or shows ads to push it.
+
 Built by [Lion Systems](https://www.lionsystems.com.mx/), Mexico. This is an independent plugin: it is not affiliated with, endorsed or sponsored by Banco de México (SPEI, CEP) or by WooCommerce / Automattic.
 
 == Installation ==
@@ -47,6 +57,10 @@ Built by [Lion Systems](https://www.lionsystems.com.mx/), Mexico. This is an ind
 = Does it confirm payments automatically? =
 
 No. This version does not connect to your bank. The customer reports the tracking key and you verify the transfer in Banxico's CEP with one click from the order. Then you change the order to "Processing".
+
+= Can I verify many payments at once? =
+
+Not in this free plugin: here you verify each transfer in the CEP from its order. The optional Lion Systems SPEI Pro add-on verifies up to 500 reported payments per file with Banxico's batch CEP lookup and marks the matching orders as paid.
 
 = What happens if a customer pays after the order was cancelled? =
 
@@ -79,6 +93,9 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 5. Settings with CLABE check-digit validation.
 
 == Changelog ==
+
+= 0.2.1 =
+* Readme: describes the optional Lion Systems SPEI Pro add-on (batch verification in Banxico's CEP) and adds a FAQ about verifying many payments.
 
 = 0.2.0 =
 * Renamed to "Lion Systems Bank Transfers for SPEI" (slug and text domain: lion-systems-bank-transfers-for-spei).
