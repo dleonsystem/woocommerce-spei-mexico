@@ -4,7 +4,7 @@ Tags: spei, clabe, mexico, bank transfer, payment gateway
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,22 @@ No. This version does not connect to your bank. The customer reports the trackin
 
 Not in this free plugin: here you verify each transfer in the CEP from its order. The optional Lion Systems SPEI Pro add-on verifies up to 500 reported payments per file with Banxico's batch CEP lookup and marks the matching orders as paid.
 
+= Can I use my card or account number instead of the CLABE? =
+
+No. The plugin asks for your 18-digit interbank CLABE and checks its control digit when you save it, so you never publish a mistyped account. You can find your CLABE in your bank statement or banking app. If you leave the bank name empty, the plugin takes it from the first digits of the CLABE.
+
+= The customer sent me a screenshot of the receipt. Is that enough? =
+
+A screenshot can be edited. The safe way is to verify the transfer in Banxico's CEP (Comprobante Electrónico de Pago). The customer types the tracking key in the "I already paid" form, and the order screen shows a box with everything the CEP asks for. If Banxico issues the receipt with your CLABE and the right amount, the money has arrived.
+
+= How do I know which deposit belongs to which order? =
+
+Each order has its own payment concept ("Order" plus the order number) and the exact amount. If the order number has up to 7 digits, it is also used as the numeric reference. Customers copy them with one click, so in your bank statement you look for the concept or the reference. When the customer reports the payment, the tracking key is saved in the order.
+
+= Can I change the 48 hours? What if the customer pays on a weekend? =
+
+Yes. In the settings you choose from 0 to 720 hours; with 0, orders are never cancelled automatically. Meanwhile the order stays "On hold" and stock is reserved. If the customer reports the tracking key before the deadline, the order is no longer cancelled and you get an email. A sale paid on a weekend is not lost, even if you check it on Monday.
+
 = What happens if a customer pays after the order was cancelled? =
 
 The order stays cancelled and the stock is released. You can reactivate it by changing its status manually.
@@ -91,8 +107,14 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 3. "I already paid" form where the customer enters the SPEI tracking key.
 4. Order screen box with everything needed to verify the transfer in Banxico's CEP.
 5. Settings with CLABE check-digit validation.
+6. Payment details on a phone: customers copy the CLABE and concept into their banking app.
+7. Email the store receives when a customer reports a payment, with the tracking key and the CEP link.
+8. Order notes after an automatic cancellation: the unpaid order is cancelled and stock is released.
 
 == Changelog ==
+
+= 0.2.2 =
+* Readme: four new FAQs (CLABE, payment receipts, matching deposits to orders, automatic cancellation) and three new screenshots (phone, payment-reported email, automatic cancellation notes). No code changes.
 
 = 0.2.1 =
 * Readme: describes the optional Lion Systems SPEI Pro add-on (batch verification in Banxico's CEP) and adds a FAQ about verifying many payments.
