@@ -1,6 +1,6 @@
 === Lion Systems Bank Transfers for SPEI ===
 Contributors: dleon55
-Tags: spei, clabe, mexico, bank transfer, payment gateway
+Tags: spei, clabe, transferencia bancaria, bank transfer, comprobante de pago
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
