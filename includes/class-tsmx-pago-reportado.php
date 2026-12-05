@@ -188,6 +188,15 @@ final class TSMX_Pago_Reportado {
 		$order->update_meta_data( '_tsmx_banco_emisor', $banco );
 		$order->update_meta_data( '_tsmx_banco_emisor_clave', $clave );
 		$order->update_meta_data( '_tsmx_reportado', time() );
+
+		// La misma clave de rastreo en otro pedido suele ser un comprobante reciclado: se avisa a la tienda.
+		// Al cliente no se le dice nada, para no revelar otros pedidos.
+		$repetidos = self::pedidos_con_rastreo( $rastreo, $order->get_id() );
+		if ( $repetidos ) {
+			$order->update_meta_data( '_tsmx_rastreo_repetido', implode( ', ', $repetidos ) );
+			$order->add_order_note( self::aviso_repetido( $repetidos ) );
+		}
+
 		$order->add_order_note(
 			sprintf(
 				/* translators: 1: clave de rastreo, 2: fecha, 3: banco */
@@ -199,7 +208,7 @@ final class TSMX_Pago_Reportado {
 		);
 		$order->save();
 
-		self::avisar_tienda( $order, $rastreo, $fecha, $banco );
+		self::avisar_tienda( $order, $rastreo, $fecha, $banco, $repetidos );
 
 		wc_add_notice( __( 'Thank you. We received your payment notice and will confirm your order as soon as we verify the transfer.', 'lion-systems-bank-transfers-for-spei' ) );
 
@@ -210,14 +219,62 @@ final class TSMX_Pago_Reportado {
 	}
 
 	/**
+	 * Números de otros pedidos SPEI donde ya se reportó la misma clave de rastreo.
+	 *
+	 * @param string $rastreo Clave de rastreo (en mayúsculas).
+	 * @param int    $excluir ID del pedido actual.
+	 * @return string[]
+	 */
+	private static function pedidos_con_rastreo( $rastreo, $excluir ) {
+		$ids = wc_get_orders(
+			array(
+				'limit'          => 5,
+				'return'         => 'ids',
+				'type'           => 'shop_order',
+				'payment_method' => TSMX_Gateway::ID,
+				'exclude'        => array( $excluir ),
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- solo corre al reportar un pago.
+					array(
+						'key'   => '_tsmx_rastreo',
+						'value' => $rastreo,
+					),
+				),
+			)
+		);
+		$numeros = array();
+		foreach ( (array) $ids as $id ) {
+			$otro = wc_get_order( $id );
+			if ( $otro && (int) $otro->get_id() !== (int) $excluir && (string) $otro->get_meta( '_tsmx_rastreo' ) === $rastreo ) {
+				$numeros[] = '#' . $otro->get_order_number();
+			}
+		}
+		return $numeros;
+	}
+
+	/**
+	 * Texto del aviso de clave repetida.
+	 *
+	 * @param string[] $repetidos Números de pedido.
+	 * @return string
+	 */
+	private static function aviso_repetido( $repetidos ) {
+		return sprintf(
+			/* translators: %s: lista de números de pedido */
+			__( 'Warning: this tracking key was already reported in order %s. One SPEI transfer pays only one order, so this may be a reused receipt. Check it in Banxico\'s CEP before shipping.', 'lion-systems-bank-transfers-for-spei' ),
+			implode( ', ', $repetidos )
+		);
+	}
+
+	/**
 	 * Correo breve a la tienda.
 	 *
-	 * @param WC_Order $order   Pedido.
-	 * @param string   $rastreo Clave de rastreo.
-	 * @param string   $fecha   Fecha.
-	 * @param string   $banco   Banco emisor.
+	 * @param WC_Order $order     Pedido.
+	 * @param string   $rastreo   Clave de rastreo.
+	 * @param string   $fecha     Fecha.
+	 * @param string   $banco     Banco emisor.
+	 * @param string[] $repetidos Otros pedidos con la misma clave.
 	 */
-	private static function avisar_tienda( $order, $rastreo, $fecha, $banco ) {
+	private static function avisar_tienda( $order, $rastreo, $fecha, $banco, $repetidos = array() ) {
 		$para = get_option( 'woocommerce_email_from_address', get_option( 'admin_email' ) );
 		if ( ! is_email( $para ) ) {
 			return;
@@ -237,6 +294,7 @@ final class TSMX_Pago_Reportado {
 				__( 'Sending bank', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $banco,
 				__( 'Expected amount', 'lion-systems-bank-transfers-for-spei' ) . ': ' . wc_format_decimal( $order->get_total(), 2 ) . ' ' . $order->get_currency(),
 				'',
+				$repetidos ? self::aviso_repetido( $repetidos ) . "\n" : '',
 				__( 'Verify the transfer in Banxico\'s CEP:', 'lion-systems-bank-transfers-for-spei' ) . ' ' . self::URL_CEP,
 				__( 'Order:', 'lion-systems-bank-transfers-for-spei' ) . ' ' . $order->get_edit_order_url(),
 			)
@@ -294,6 +352,10 @@ final class TSMX_Pago_Reportado {
 			__( 'Your CLABE', 'lion-systems-bank-transfers-for-spei' )         => TSMX_Clabe::formatear( $clabe ),
 			__( 'Amount', 'lion-systems-bank-transfers-for-spei' )            => wc_format_decimal( $order->get_total(), 2 ),
 		);
+		$repetido = (string) $order->get_meta( '_tsmx_rastreo_repetido' );
+		if ( '' !== $repetido ) {
+			echo '<p class="tsmx-repetido" style="color:#b32d2e;font-weight:600">' . esc_html( self::aviso_repetido( explode( ', ', $repetido ) ) ) . '</p>';
+		}
 		echo '<ul>';
 		foreach ( $datos as $etiqueta => $valor ) {
 			echo '<li><strong>' . esc_html( $etiqueta ) . ':</strong> ' . esc_html( $valor ) . '</li>';

@@ -4,7 +4,7 @@ Tags: spei, clabe, transferencia bancaria, bank transfer, comprobante de pago
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,10 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 8. Order notes after an automatic cancellation: the unpaid order is cancelled and stock is released.
 
 == Changelog ==
+
+= 0.2.3 =
+* New: if a customer reports a tracking key that was already reported in another SPEI order, the store sees a warning in the order note, the order screen and the payment-reported email (it may be a reused receipt). The customer is not told about other orders.
+* Readme: Spanish tags.
 
 = 0.2.2 =
 * Readme: four new FAQs (CLABE, payment receipts, matching deposits to orders, automatic cancellation) and three new screenshots (phone, payment-reported email, automatic cancellation notes). No code changes.
