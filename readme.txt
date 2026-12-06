@@ -62,6 +62,10 @@ No. This version does not connect to your bank. The customer reports the trackin
 
 Not in this free plugin: here you verify each transfer in the CEP from its order. The optional Lion Systems SPEI Pro add-on verifies up to 500 reported payments per file with Banxico's batch CEP lookup and marks the matching orders as paid.
 
+= Can you set it up for me? =
+
+Yes, if you prefer not to do it yourself. Lion Systems offers an optional paid setup service, "SPEI ready in 48 hours": installation, your CLABE configuration, an end-to-end test with a real transfer, 30 minutes of training for whoever handles payments, and the first year of the Pro add-on. It costs $2,900 MXN + VAT, one-time. Details at [lionsystems.com.mx](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=wporg&utm_medium=readme&utm_campaign=spei-listo-48h). The plugin works the same without it.
+
 = Can I use my card or account number instead of the CLABE? =
 
 No. The plugin asks for your 18-digit interbank CLABE and checks its control digit when you save it, so you never publish a mistyped account. You can find your CLABE in your bank statement or banking app. If you leave the bank name empty, the plugin takes it from the first digits of the CLABE.
