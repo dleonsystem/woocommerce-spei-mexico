@@ -118,6 +118,8 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 == Changelog ==
 
 = 0.2.3 =
+* New: if a customer reports a tracking key that was already reported in another SPEI order, the store sees a warning in the order note, the order screen and the payment-reported email (it may be a reused receipt). The customer is not told about other orders.
+* New: after 5 paid SPEI orders, store managers see a one-time notice on the WooCommerce orders and settings screens asking for a review on WordPress.org. It can be closed for good and sends no data.
 * Admin: a dismissible "getting started" notice reminds you to add your CLABE and enable the method while SPEI is not ready to take payments (only for store managers, only on the Plugins, Dashboard and Orders screens, only with MXN).
 * Settings: link to the optional "SPEI ready in 48 hours" setup service.
 
