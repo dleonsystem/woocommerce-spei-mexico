@@ -53,6 +53,7 @@ add_action(
 		require_once TSMX_DIR . 'includes/class-tsmx-gateway.php';
 		require_once TSMX_DIR . 'includes/class-tsmx-vencimiento.php';
 		require_once TSMX_DIR . 'includes/class-tsmx-pago-reportado.php';
+		require_once TSMX_DIR . 'includes/class-tsmx-resena.php';
 
 		add_filter(
 			'woocommerce_payment_gateways',
@@ -65,6 +66,7 @@ add_action(
 		TSMX_Gateway::registrar_ganchos();
 		TSMX_Vencimiento::init();
 		TSMX_Pago_Reportado::init();
+		TSMX_Resena::init();
 	}
 );
 
