@@ -4,7 +4,7 @@ Tags: spei, clabe, transferencia bancaria, bank transfer, comprobante de pago
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,10 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 8. Order notes after an automatic cancellation: the unpaid order is cancelled and stock is released.
 
 == Changelog ==
+
+= 0.2.3 =
+* Admin: a dismissible "getting started" notice reminds you to add your CLABE and enable the method while SPEI is not ready to take payments (only for store managers, only on the Plugins, Dashboard and Orders screens, only with MXN).
+* Settings: link to the optional "SPEI ready in 48 hours" setup service.
 
 = 0.2.2 =
 * Readme: four new FAQs (CLABE, payment receipts, matching deposits to orders, automatic cancellation) and three new screenshots (phone, payment-reported email, automatic cancellation notes). No code changes.
