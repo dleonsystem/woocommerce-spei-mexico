@@ -218,3 +218,21 @@ msgstr "Lion Systems SPEI Pro valida por lotes con el CEP de Banxico los pagos n
 
 msgid "Learn more"
 msgstr "Más información"
+
+msgid "SPEI transfers are almost ready."
+msgstr "Ya casi puedes cobrar por SPEI."
+
+msgid "Add your 18-digit CLABE and the beneficiary name, and enable the method, so your customers can pay by SPEI. It takes about 2 minutes."
+msgstr "Añade tu CLABE de 18 dígitos y el nombre del beneficiario, y activa el método para que tus clientes puedan pagar por SPEI. Lleva unos 2 minutos."
+
+msgid "Set up SPEI"
+msgstr "Configurar SPEI"
+
+msgid "Hide this notice"
+msgstr "Ocultar este aviso"
+
+msgid "Prefer that we set it up for you? SPEI ready in 48 hours, with a real test and training."
+msgstr "¿Prefieres que lo dejemos listo? SPEI funcionando en 48 horas, con prueba real y formación."
+
+msgid "See the service"
+msgstr "Ver el servicio"

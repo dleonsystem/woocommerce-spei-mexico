@@ -100,3 +100,52 @@ add_filter(
 		return $links;
 	}
 );
+
+/**
+ * Aviso de primeros pasos: mientras falte la CLABE o el método esté apagado, recuerda configurarlo.
+ * Sólo para quien administra WooCommerce, sólo en Plugins, Escritorio y pantallas de WooCommerce,
+ * y se puede cerrar para siempre (por usuario).
+ */
+add_action(
+	'admin_init',
+	function () {
+		if ( ! isset( $_GET['tsmx_ocultar_aviso'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		check_admin_referer( 'tsmx_ocultar_aviso' );
+		update_user_meta( get_current_user_id(), 'tsmx_aviso_oculto', TSMX_VERSION );
+		wp_safe_redirect( remove_query_arg( array( 'tsmx_ocultar_aviso', '_wpnonce' ) ) );
+		exit;
+	}
+);
+
+add_action(
+	'admin_notices',
+	function () {
+		if ( ! class_exists( 'TSMX_Gateway' ) || ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		if ( get_user_meta( get_current_user_id(), 'tsmx_aviso_oculto', true ) ) {
+			return;
+		}
+		$pantalla = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$id       = $pantalla ? (string) $pantalla->id : '';
+		if ( ! in_array( $id, array( 'plugins', 'dashboard', 'woocommerce_page_wc-orders', 'edit-shop_order', 'woocommerce_page_wc-admin' ), true ) ) {
+			return;
+		}
+		if ( 'MXN' !== get_woocommerce_currency() ) {
+			return;
+		}
+		$ajustes = get_option( 'woocommerce_' . TSMX_Gateway::ID . '_settings', array() );
+		$ajustes = is_array( $ajustes ) ? $ajustes : array();
+		if ( isset( $ajustes['enabled'] ) && 'yes' === $ajustes['enabled'] && TSMX_Gateway::configuracion_completa( $ajustes ) ) {
+			return;
+		}
+		$configurar = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . TSMX_Gateway::ID );
+		$ocultar    = wp_nonce_url( add_query_arg( 'tsmx_ocultar_aviso', '1' ), 'tsmx_ocultar_aviso' );
+		echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'SPEI transfers are almost ready.', 'lion-systems-bank-transfers-for-spei' ) . '</strong> '
+			. esc_html__( 'Add your 18-digit CLABE and the beneficiary name, and enable the method, so your customers can pay by SPEI. It takes about 2 minutes.', 'lion-systems-bank-transfers-for-spei' )
+			. '</p><p><a class="button button-primary" href="' . esc_url( $configurar ) . '">' . esc_html__( 'Set up SPEI', 'lion-systems-bank-transfers-for-spei' ) . '</a> '
+			. '<a href="' . esc_url( $ocultar ) . '">' . esc_html__( 'Hide this notice', 'lion-systems-bank-transfers-for-spei' ) . '</a></p></div>';
+	}
+);
