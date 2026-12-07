@@ -22,3 +22,4 @@ composer.lock
 phpcs.xml
 phpcs.xml.dist
 .githooks
+.gitattributes
