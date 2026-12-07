@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Antes de cada push corre el CI rápido (sintaxis en PHP 7.4–8.4 y unitarias).
+# El CI completo (Plugin Check, integración y navegador) se corre a mano: bin/ci.sh
+# Para saltarlo en una emergencia: git push --no-verify
+exec bash "$(git rev-parse --show-toplevel)/bin/ci.sh" --rapido

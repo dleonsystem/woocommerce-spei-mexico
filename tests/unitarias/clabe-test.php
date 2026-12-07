@@ -1,9 +1,9 @@
 <?php
-// Prueba sin WordPress: php tests/clabe-test.php
+// Prueba sin WordPress: php tests/unitarias/clabe-test.php
 define( 'ABSPATH', __DIR__ );
-require __DIR__ . '/../includes/class-tsmx-clabe.php';
+require __DIR__ . '/../../includes/class-tsmx-clabe.php';
 function apply_filters( $h, $v ) { return $v; }
-require __DIR__ . '/../includes/class-tsmx-bancos.php';
+require __DIR__ . '/../../includes/class-tsmx-bancos.php';
 $fallas = 0;
 function verifica( $cond, $msg ) { global $fallas; echo ( $cond ? 'OK   ' : 'FALLA ' ) . $msg . "\n"; if ( ! $cond ) { $fallas++; } }
 // Ejemplo público de CLABE (Wikipedia): 032180000118359719.

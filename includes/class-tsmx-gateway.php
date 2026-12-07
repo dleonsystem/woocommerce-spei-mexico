@@ -182,7 +182,8 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	 * @return string
 	 */
 	public function validate_horas_limite_field( $key, $value ) {
-		return (string) min( 720, max( 0, absint( $value ) ) );
+		// absint() convertiría -5 en 5; un valor negativo debe quedar en 0.
+		return (string) min( 720, max( 0, (int) $value ) );
 	}
 
 	/**
