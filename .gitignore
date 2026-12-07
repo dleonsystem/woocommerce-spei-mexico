@@ -3,3 +3,4 @@
 *.zip
 .dev/herramientas/
 .dev/capturas/
+.dev/ci/

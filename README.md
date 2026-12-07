@@ -56,9 +56,28 @@ El plugin no entra al portal de Banxico por ti: usa el servicio público tal com
 ## Desarrollo
 
 ```bash
-docker run --rm -v "$PWD":/app -w /app php:8.3-cli php tests/clabe-test.php   # prueba de la CLABE
-bin/empaquetar.sh                                                              # genera lion-systems-bank-transfers-for-spei.zip (sin .po/.mo ni archivos de desarrollo)
+git config core.hooksPath .githooks   # una vez por clon: cada push corre el CI rápido
+bin/ci.sh --rapido                    # sintaxis en PHP 7.4–8.4 y pruebas unitarias (≈ 20 s)
+bin/ci.sh                             # CI completo, antes de publicar cualquier versión
+bin/ci.sh --wc anterior               # lo mismo con la versión menor anterior de WooCommerce
+bin/empaquetar.sh                     # genera lion-systems-bank-transfers-for-spei.zip (sin .po/.mo ni archivos de desarrollo)
 ```
+
+### CI local
+
+El CI corre en tu equipo con Docker (no usa GitHub Actions). Necesita Docker, bash (Git Bash sirve) y Python con Playwright (`pip install playwright && playwright install chromium`).
+
+`bin/ci.sh` hace, en orden:
+
+1. **Sintaxis** del código que se distribuye en PHP 7.4, 8.0, 8.1, 8.2, 8.3 y 8.4.
+2. **Unitarias** sin WordPress (`tests/unitarias/`): CLABE, bancos y petición de reseña.
+3. **Paquete** igual al que se sube a wordpress.org (respeta `.distignore`).
+4. **Tienda temporal**: WordPress + WooCommerce reales en Docker, en pesos, con la CLABE de ejemplo, en http://localhost:8099.
+5. **Plugin Check**, la revisión oficial de wordpress.org, sobre el paquete: los errores detienen el CI y los avisos se reportan.
+6. **Integración** (`tests/integracion/pruebas.php`) con pedidos HPOS y CPT: ajustes y validación de la CLABE, pedido en espera con inventario apartado, cancelación automática, reporte de la clave de rastreo y sus rechazos, clave repetida y petición de reseña.
+7. **Navegador** (`tests/e2e/compra.py`): compra como invitado en el checkout de bloques y en el clásico, aviso de pago del cliente, caja SPEI del pedido en el administrador y rechazo de una CLABE inválida en los ajustes.
+
+Los registros y capturas de cada corrida quedan en `.dev/ci/<fecha-hora>/`. La tienda temporal se borra al terminar (`--mantener` la deja para revisarla).
 
 Reportes de errores y propuestas: [Issues](../../issues).
 
