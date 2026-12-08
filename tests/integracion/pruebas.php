@@ -208,7 +208,14 @@ $correo = $GLOBALS['correos'][ $n ] ?? array();
 ver( 'clave repetida: el correo a la tienda lo avisa', isset( $correo['message'] ) && str_contains( $correo['message'], 'already reported' ) );
 ob_start();
 TSMX_Pago_Reportado::contenido_caja( $b );
-ver( 'clave repetida: la caja del pedido lo muestra', str_contains( ob_get_clean(), 'tsmx-repetido' ) );
+$caja = ob_get_clean();
+ver( 'clave repetida: la caja del pedido lo muestra', str_contains( $caja, 'tsmx-repetido' ) );
+ver( 'pago reportado: la caja menciona la Pro con UTM de pedido', str_contains( $caja, 'tsmx-pro-pista' ) && str_contains( $caja, 'utm_medium=pedido' ) );
+$sin = pedido( $prod );
+$gw->process_payment( $sin->get_id() );
+ob_start();
+TSMX_Pago_Reportado::contenido_caja( wc_get_order( $sin->get_id() ) );
+ver( 'sin pago reportado: la caja no menciona la Pro', ! str_contains( ob_get_clean(), 'tsmx-pro-pista' ) );
 ver( 'el pedido original no se modifica', '' === wc_get_order( $a->get_id() )->get_meta( '_tsmx_rastreo_repetido' ) );
 
 // ---------------------------------------------------------------- Petición de reseña.
