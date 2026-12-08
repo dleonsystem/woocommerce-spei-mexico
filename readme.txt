@@ -4,7 +4,7 @@ Tags: spei, clabe, transferencia bancaria, bank transfer, comprobante de pago
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.4
+Stable tag: 0.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -126,6 +126,13 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 8. Order notes after an automatic cancellation: the unpaid order is cancelled and stock is released.
 
 == Changelog ==
+
+= 0.2.5 =
+* Setup: the method cannot be turned on from WooCommerce → Settings → Payments until the CLABE and beneficiary are filled in and the store uses Mexican pesos. WooCommerce now shows "Action needed" and opens the SPEI settings instead of showing an active method that customers never see.
+* Setup: the SPEI settings page says what is missing (CLABE, beneficiary or currency), and the getting-started notice warns when the store currency is not MXN, with a link to change it.
+* Order screen: when a customer reports a payment, the SPEI box mentions the optional Pro add-on for checking many payments at once (only if Pro is not installed).
+* Fix: a negative number of hours to pay is saved as 0 instead of being turned into a positive number.
+* Readme: what you need, installation in 6 steps with a test order, and a FAQ for when SPEI does not appear at checkout.
 
 = 0.2.4 =
 * New: if a customer reports a tracking key that was already reported in another SPEI order, the store sees a warning in the order note, the order screen and the payment-reported email (it may be a reused receipt). The customer is not told about other orders.
