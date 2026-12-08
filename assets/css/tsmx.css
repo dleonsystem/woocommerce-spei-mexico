@@ -12,3 +12,6 @@
 .tsmx-instrucciones .tsmx-copiar:hover, .tsmx-instrucciones .tsmx-copiar:focus { background: rgba(127,127,127,.12); }
 .tsmx-formulario button[type="submit"] { margin-top: .5em; }
 .tsmx-enviar { clear: both; padding-top: .5em; }
+.tsmx-corregir { margin: 1em 0 2em; }
+.tsmx-corregir summary { cursor: pointer; text-decoration: underline; }
+.tsmx-corregir .tsmx-formulario { margin: 1em 0 0; }
