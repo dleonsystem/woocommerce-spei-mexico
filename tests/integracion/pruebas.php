@@ -86,6 +86,37 @@ ver( 'no se ofrece en dólares', ! TSMX_Gateway::configuracion_completa( $ok ) )
 remove_filter( 'woocommerce_currency', $usd );
 ver( 'el método está disponible en la tienda de prueba', $gw->is_available() );
 
+// Primera configuración: nada debe fallar en silencio.
+ver( 'configurado: needs_setup() es falso', ! $gw->needs_setup() );
+ver( 'configurado: no falta nada', array() === TSMX_Gateway::faltantes( $gw->settings ) );
+$respaldo     = $gw->settings;
+$gw->settings = array_merge( $respaldo, array( 'enabled' => 'yes', 'clabe' => '', 'beneficiario' => '' ) );
+ver( 'activo sin CLABE: needs_setup() pide configurar (el botón «Activar» lleva a ajustes)', $gw->needs_setup() );
+ver( 'activo sin CLABE: faltan CLABE y beneficiario', 2 === count( TSMX_Gateway::faltantes( $gw->settings ) ) );
+ob_start();
+$gw->admin_options();
+ver( 'activo sin CLABE: los ajustes avisan que el cliente no ve SPEI', str_contains( ob_get_clean(), 'tsmx-falta' ) );
+$gw->settings = array_merge( $respaldo, array( 'enabled' => 'no', 'clabe' => '', 'beneficiario' => '' ) );
+ob_start();
+$gw->admin_options();
+ver( 'apagado y sin CLABE (recién instalado): sin aviso rojo en los ajustes', ! str_contains( ob_get_clean(), 'tsmx-falta' ) );
+$gw->settings = $respaldo;
+add_filter( 'woocommerce_currency', $usd );
+ver( 'en dólares: faltantes() lo dice', 1 === count( TSMX_Gateway::faltantes( $gw->settings ) ) && str_contains( TSMX_Gateway::faltantes( $gw->settings )[0], 'USD' ) );
+ob_start();
+$gw->admin_options();
+$h = ob_get_clean();
+ver( 'en dólares: los ajustes avisan y enlazan a cambiar la moneda', str_contains( $h, 'tsmx-falta' ) && str_contains( $h, 'tab=general' ) );
+$admin_id = get_user_by( 'login', 'admin' )->ID;
+wp_set_current_user( $admin_id );
+delete_user_meta( $admin_id, 'tsmx_aviso_oculto' );
+set_current_screen( 'plugins' );
+ob_start();
+do_action( 'admin_notices' );
+ver( 'en dólares: el aviso de primeros pasos dice que SPEI solo funciona en pesos', str_contains( ob_get_clean(), 'only works in Mexican pesos' ) );
+remove_filter( 'woocommerce_currency', $usd );
+wp_set_current_user( 0 );
+
 include_once WC_ABSPATH . 'includes/admin/class-wc-admin-settings.php';
 ver( 'guardar una CLABE inválida conserva la anterior', $gw->get_option( 'clabe' ) === $gw->validate_clabe_field( 'clabe', '032180000118359718' ) );
 ver( 'guardar una CLABE con espacios la normaliza', '032180000118359719' === $gw->validate_clabe_field( 'clabe', '032 180 00011835971 9' ) );

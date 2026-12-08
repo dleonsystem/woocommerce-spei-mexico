@@ -212,6 +212,66 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	}
 
 	/**
+	 * Lo que falta para que el método aparezca en el checkout.
+	 *
+	 * @param array $ajustes Ajustes guardados.
+	 * @return string[] Frases listas para mostrar; vacío si no falta nada.
+	 */
+	public static function faltantes( $ajustes ) {
+		$faltan = array();
+		if ( 'MXN' !== get_woocommerce_currency() ) {
+			$faltan[] = sprintf(
+				/* translators: %s: código de la moneda actual de la tienda, por ejemplo USD */
+				__( 'the store currency must be Mexican peso (MXN); it is %s now', 'lion-systems-bank-transfers-for-spei' ),
+				get_woocommerce_currency()
+			);
+		}
+		if ( empty( $ajustes['clabe'] ) || ! TSMX_Clabe::es_valida( $ajustes['clabe'] ) ) {
+			$faltan[] = __( 'your 18-digit CLABE', 'lion-systems-bank-transfers-for-spei' );
+		}
+		if ( empty( $ajustes['beneficiario'] ) ) {
+			$faltan[] = __( 'the beneficiary name', 'lion-systems-bank-transfers-for-spei' );
+		}
+		return $faltan;
+	}
+
+	/**
+	 * WooCommerce pregunta esto en Ajustes → Pagos: si falta configuración,
+	 * el botón «Activar» lleva a estos ajustes en vez de marcar el método como activo sin CLABE.
+	 *
+	 * @return bool
+	 */
+	public function needs_setup() {
+		return ! self::configuracion_completa( $this->settings );
+	}
+
+	/**
+	 * Ajustes del método con un aviso arriba cuando los clientes todavía no pueden verlo.
+	 */
+	public function admin_options() {
+		$faltan = self::faltantes( $this->settings );
+		$activo = 'yes' === $this->get_option( 'enabled' );
+		$moneda = 'MXN' !== get_woocommerce_currency();
+		if ( $faltan && ( $activo || $moneda ) ) {
+			echo '<div class="notice notice-warning inline tsmx-falta"><p><strong>'
+				. esc_html__( 'Your customers cannot see SPEI at checkout yet.', 'lion-systems-bank-transfers-for-spei' ) . '</strong> '
+				. esc_html(
+					sprintf(
+						/* translators: %s: lista de lo que falta, separada por punto y coma */
+						__( 'Missing: %s.', 'lion-systems-bank-transfers-for-spei' ),
+						implode( '; ', $faltan )
+					)
+				);
+			if ( $moneda ) {
+				echo ' <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=general' ) ) . '">'
+					. esc_html__( 'Change the currency in General settings', 'lion-systems-bank-transfers-for-spei' ) . '</a>';
+			}
+			echo '</p></div>';
+		}
+		parent::admin_options();
+	}
+
+	/**
 	 * Deja el pedido «En espera» y programa la cancelación automática.
 	 *
 	 * @param int $order_id ID del pedido.
