@@ -192,6 +192,44 @@ ver( 'guarda la clave en mayúsculas', $K === $a->get_meta( '_tsmx_rastreo' ) );
 ver( 'guarda el banco emisor', '' !== $a->get_meta( '_tsmx_banco_emisor' ) );
 ver( 'sin aviso de repetida (el pedido bacs con la misma clave no cuenta)', '' === $a->get_meta( '_tsmx_rastreo_repetido' ) );
 ver( 'un segundo reporte del mismo pedido se ignora', 'SIN REDIRECT' === reportar( $a, 'OTRACLAVE123' ) && $K === wc_get_order( $a->get_id() )->get_meta( '_tsmx_rastreo' ) );
+// Corrección del aviso de pago por el cliente.
+$c = pedido( $prod );
+$gw->process_payment( $c->get_id() );
+reportar( wc_get_order( $c->get_id() ), 'MALESCRITA01' );
+ob_start();
+TSMX_Pago_Reportado::formulario( wc_get_order( $c->get_id() ), true );
+$html = ob_get_clean();
+ver( 'corrección: el aviso enviado ofrece corregirlo con los datos cargados', str_contains( $html, 'tsmx-corregir' ) && str_contains( $html, 'value="MALESCRITA01"' ) && str_contains( $html, 'name="tsmx_corregir"' ) );
+ver( 'corrección: sin la marca tsmx_corregir un segundo aviso se ignora', 'SIN REDIRECT' === reportar( wc_get_order( $c->get_id() ), 'BIENESCRITA01' ) );
+ver( 'corrección: una clave inválida se rechaza y conserva la anterior', 'SIN REDIRECT' === reportar( wc_get_order( $c->get_id() ), 'MAL 1', array( 'post' => array( 'tsmx_corregir' => '1' ) ) ) && 'MALESCRITA01' === wc_get_order( $c->get_id() )->get_meta( '_tsmx_rastreo' ) );
+wc_clear_notices();
+$n = count( $GLOBALS['correos'] );
+ver( 'corrección: sin cambios no se guarda ni avisa', 'SIN REDIRECT' === reportar( wc_get_order( $c->get_id() ), 'MALESCRITA01', array( 'post' => array( 'tsmx_corregir' => '1' ) ) ) && count( $GLOBALS['correos'] ) === $n );
+ver( 'corrección: válida redirige', str_starts_with( reportar( wc_get_order( $c->get_id() ), 'bienescrita01', array( 'post' => array( 'tsmx_corregir' => '1', 'tsmx_banco' => '40002' ) ) ), 'REDIRECT' ) );
+$c = wc_get_order( $c->get_id() );
+ver( 'corrección: guarda la clave nueva y el banco nuevo', 'BIENESCRITA01' === $c->get_meta( '_tsmx_rastreo' ) && '40002' === $c->get_meta( '_tsmx_banco_emisor_clave' ) && 1 === (int) $c->get_meta( '_tsmx_correcciones' ) );
+$notas = implode( ' | ', wp_list_pluck( wc_get_order_notes( array( 'order_id' => $c->get_id() ) ), 'content' ) );
+ver( 'corrección: la nota del pedido conserva la clave anterior', str_contains( $notas, 'Previous tracking key: MALESCRITA01' ) && str_contains( $notas, 'New tracking key: BIENESCRITA01' ) );
+$correo = $GLOBALS['correos'][ $n ] ?? array();
+ver( 'corrección: la tienda recibe un correo con las dos claves', isset( $correo['subject'], $correo['message'] ) && str_contains( $correo['subject'], 'corrected' ) && str_contains( $correo['message'], 'BIENESCRITA01' ) && str_contains( $correo['message'], 'MALESCRITA01' ) );
+ver( 'corrección: el pedido sigue en espera', $c->has_status( 'on-hold' ) );
+// Corregir hacia una clave ya usada en otro pedido marca el aviso de repetida; corregirla de nuevo lo quita.
+reportar( $c, $K, array( 'post' => array( 'tsmx_corregir' => '1' ) ) );
+ver( 'corrección: a una clave repetida, se marca', '#' . $a->get_order_number() === wc_get_order( $c->get_id() )->get_meta( '_tsmx_rastreo_repetido' ) );
+reportar( wc_get_order( $c->get_id() ), 'UNICA0000001', array( 'post' => array( 'tsmx_corregir' => '1' ) ) );
+$c = wc_get_order( $c->get_id() );
+ver( 'corrección: a una clave única, se quita la marca de repetida', '' === $c->get_meta( '_tsmx_rastreo_repetido' ) && 3 === (int) $c->get_meta( '_tsmx_correcciones' ) );
+ver( 'corrección: la cuarta se ignora', 'SIN REDIRECT' === reportar( $c, 'CUARTA000001', array( 'post' => array( 'tsmx_corregir' => '1' ) ) ) && 'UNICA0000001' === wc_get_order( $c->get_id() )->get_meta( '_tsmx_rastreo' ) );
+ob_start();
+TSMX_Pago_Reportado::formulario( wc_get_order( $c->get_id() ), true );
+ver( 'corrección: agotadas las correcciones ya no se ofrece', ! str_contains( ob_get_clean(), 'tsmx-corregir' ) );
+$d = pedido( $prod );
+$gw->process_payment( $d->get_id() );
+reportar( wc_get_order( $d->get_id() ), 'PAGADO000001' );
+$d = wc_get_order( $d->get_id() );
+$d->update_status( 'processing' );
+ver( 'corrección: un pedido ya confirmado no se puede corregir', 'SIN REDIRECT' === reportar( wc_get_order( $d->get_id() ), 'OTRA00000001', array( 'post' => array( 'tsmx_corregir' => '1' ) ) ) && 'PAGADO000001' === wc_get_order( $d->get_id() )->get_meta( '_tsmx_rastreo' ) );
+
 TSMX_Vencimiento::cancelar_si_no_pagado( $a->get_id() );
 ver( 'con pago reportado no se cancela', wc_get_order( $a->get_id() )->has_status( 'on-hold' ) );
 

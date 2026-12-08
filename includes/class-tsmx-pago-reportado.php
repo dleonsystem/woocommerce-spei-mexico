@@ -15,6 +15,11 @@ final class TSMX_Pago_Reportado {
 	const URL_CEP = 'https://www.banxico.org.mx/cep/';
 
 	/**
+	 * Veces que el cliente puede corregir su aviso de pago mientras el pedido sigue en espera.
+	 */
+	const MAX_CORRECCIONES = 3;
+
+	/**
 	 * Registra los ganchos.
 	 */
 	public static function init() {
@@ -101,35 +106,87 @@ final class TSMX_Pago_Reportado {
 					$rastreo
 				)
 			) . '</div>';
+			if ( self::puede_corregir( $order ) ) {
+				// Si la corrección anterior tuvo errores, se deja abierta para que el cliente los vea.
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- solo decide si el bloque se muestra abierto.
+				$abierto = isset( $_POST['tsmx_corregir'] );
+				echo '<details class="tsmx-corregir"' . ( $abierto ? ' open' : '' ) . '><summary>' . esc_html__( 'Made a mistake? Correct your payment notice', 'lion-systems-bank-transfers-for-spei' ) . '</summary>';
+				self::campos(
+					$order,
+					array(
+						'rastreo' => $rastreo,
+						'fecha'   => (string) $order->get_meta( '_tsmx_fecha' ),
+						'banco'   => (string) $order->get_meta( '_tsmx_banco_emisor_clave' ),
+					),
+					true
+				);
+				echo '</details>';
+			}
 			return;
 		}
 
+		self::campos(
+			$order,
+			array(
+				'rastreo' => '',
+				'fecha'   => wp_date( 'Y-m-d' ),
+				'banco'   => '',
+			),
+			false
+		);
+	}
+
+	/**
+	 * Indica si el cliente todavía puede corregir su aviso de pago.
+	 *
+	 * @param WC_Order $order Pedido.
+	 * @return bool
+	 */
+	private static function puede_corregir( $order ) {
+		return self::pendiente( $order ) && (int) $order->get_meta( '_tsmx_correcciones' ) < self::MAX_CORRECCIONES;
+	}
+
+	/**
+	 * Campos del aviso de pago (primer aviso o corrección).
+	 *
+	 * @param WC_Order $order    Pedido.
+	 * @param array    $valores  Valores iniciales: rastreo, fecha y banco (clave del catálogo).
+	 * @param bool     $corregir Si es la corrección de un aviso ya enviado.
+	 */
+	private static function campos( $order, $valores, $corregir ) {
 		$hoy = wp_date( 'Y-m-d' );
+		// Los id son distintos en la corrección para no repetirlos si un tema imprime los dos formularios.
+		$suf = $corregir ? '_c' : '';
 		?>
 		<form class="tsmx-formulario" method="post">
-			<h2><?php esc_html_e( 'Already made the transfer?', 'lion-systems-bank-transfers-for-spei' ); ?></h2>
-			<p><?php esc_html_e( 'Enter the tracking key shown on your bank receipt. It helps us confirm your payment faster.', 'lion-systems-bank-transfers-for-spei' ); ?></p>
+			<?php if ( ! $corregir ) : ?>
+				<h2><?php esc_html_e( 'Already made the transfer?', 'lion-systems-bank-transfers-for-spei' ); ?></h2>
+				<p><?php esc_html_e( 'Enter the tracking key shown on your bank receipt. It helps us confirm your payment faster.', 'lion-systems-bank-transfers-for-spei' ); ?></p>
+			<?php endif; ?>
 			<p class="form-row form-row-wide">
-				<label for="tsmx_rastreo"><?php esc_html_e( 'Tracking key', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
-				<input type="text" class="input-text" id="tsmx_rastreo" name="tsmx_rastreo" maxlength="30" required autocomplete="off" pattern="[A-Za-z0-9]{6,30}" title="<?php esc_attr_e( 'Between 6 and 30 letters or numbers, no spaces.', 'lion-systems-bank-transfers-for-spei' ); ?>">
+				<label for="tsmx_rastreo<?php echo esc_attr( $suf ); ?>"><?php esc_html_e( 'Tracking key', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
+				<input type="text" class="input-text" id="tsmx_rastreo<?php echo esc_attr( $suf ); ?>" name="tsmx_rastreo" maxlength="30" required autocomplete="off" pattern="[A-Za-z0-9]{6,30}" value="<?php echo esc_attr( $valores['rastreo'] ); ?>" title="<?php esc_attr_e( 'Between 6 and 30 letters or numbers, no spaces.', 'lion-systems-bank-transfers-for-spei' ); ?>">
 			</p>
 			<p class="form-row form-row-first">
-				<label for="tsmx_fecha"><?php esc_html_e( 'Transfer date', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
-				<input type="date" class="input-text" id="tsmx_fecha" name="tsmx_fecha" max="<?php echo esc_attr( $hoy ); ?>" value="<?php echo esc_attr( $hoy ); ?>" required>
+				<label for="tsmx_fecha<?php echo esc_attr( $suf ); ?>"><?php esc_html_e( 'Transfer date', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
+				<input type="date" class="input-text" id="tsmx_fecha<?php echo esc_attr( $suf ); ?>" name="tsmx_fecha" max="<?php echo esc_attr( $hoy ); ?>" value="<?php echo esc_attr( $valores['fecha'] ); ?>" required>
 			</p>
 			<p class="form-row form-row-last">
-				<label for="tsmx_banco"><?php esc_html_e( 'Bank you paid from', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
-				<select id="tsmx_banco" name="tsmx_banco" required>
+				<label for="tsmx_banco<?php echo esc_attr( $suf ); ?>"><?php esc_html_e( 'Bank you paid from', 'lion-systems-bank-transfers-for-spei' ); ?> <span class="required">*</span></label>
+				<select id="tsmx_banco<?php echo esc_attr( $suf ); ?>" name="tsmx_banco" required>
 					<option value=""><?php esc_html_e( 'Choose your bank', 'lion-systems-bank-transfers-for-spei' ); ?></option>
 					<?php foreach ( TSMX_Bancos::todas() as $clave_banco => $nombre_banco ) : ?>
-						<option value="<?php echo esc_attr( $clave_banco ); ?>"><?php echo esc_html( $nombre_banco ); ?></option>
+						<option value="<?php echo esc_attr( $clave_banco ); ?>" <?php selected( (string) $clave_banco, (string) $valores['banco'] ); ?>><?php echo esc_html( $nombre_banco ); ?></option>
 					<?php endforeach; ?>
 				</select>
 			</p>
 			<input type="hidden" name="tsmx_pedido" value="<?php echo esc_attr( $order->get_id() ); ?>">
 			<input type="hidden" name="tsmx_llave" value="<?php echo esc_attr( $order->get_order_key() ); ?>">
+			<?php if ( $corregir ) : ?>
+				<input type="hidden" name="tsmx_corregir" value="1">
+			<?php endif; ?>
 			<?php wp_nonce_field( 'tsmx_reportar_' . $order->get_id(), 'tsmx_nonce' ); ?>
-			<p class="tsmx-enviar"><button type="submit" class="button wp-element-button"><?php esc_html_e( 'Let the store know I paid', 'lion-systems-bank-transfers-for-spei' ); ?></button></p>
+			<p class="tsmx-enviar"><button type="submit" class="button wp-element-button"><?php $corregir ? esc_html_e( 'Save the correction', 'lion-systems-bank-transfers-for-spei' ) : esc_html_e( 'Let the store know I paid', 'lion-systems-bank-transfers-for-spei' ); ?></button></p>
 		</form>
 		<?php
 	}
@@ -155,7 +212,9 @@ final class TSMX_Pago_Reportado {
 		if ( $order->get_customer_id() && get_current_user_id() !== $order->get_customer_id() ) {
 			return;
 		}
-		if ( '' !== (string) $order->get_meta( '_tsmx_rastreo' ) ) {
+		// Con un aviso ya guardado solo se acepta una corrección explícita, y un número limitado de veces.
+		$anterior = (string) $order->get_meta( '_tsmx_rastreo' );
+		if ( '' !== $anterior && ( empty( $_POST['tsmx_corregir'] ) || ! self::puede_corregir( $order ) ) ) {
 			return;
 		}
 
@@ -183,6 +242,11 @@ final class TSMX_Pago_Reportado {
 			return;
 		}
 
+		// Una corrección sin cambios no se guarda ni vuelve a avisar a la tienda.
+		if ( '' !== $anterior && $rastreo === $anterior && $fecha === (string) $order->get_meta( '_tsmx_fecha' ) && $clave === (string) $order->get_meta( '_tsmx_banco_emisor_clave' ) ) {
+			return;
+		}
+
 		$order->update_meta_data( '_tsmx_rastreo', $rastreo );
 		$order->update_meta_data( '_tsmx_fecha', $fecha );
 		$order->update_meta_data( '_tsmx_banco_emisor', $banco );
@@ -195,22 +259,42 @@ final class TSMX_Pago_Reportado {
 		if ( $repetidos ) {
 			$order->update_meta_data( '_tsmx_rastreo_repetido', implode( ', ', $repetidos ) );
 			$order->add_order_note( self::aviso_repetido( $repetidos ) );
+		} else {
+			$order->delete_meta_data( '_tsmx_rastreo_repetido' );
 		}
 
-		$order->add_order_note(
-			sprintf(
-				/* translators: 1: clave de rastreo, 2: fecha, 3: banco */
-				__( 'The customer reported their SPEI transfer. Tracking key: %1$s · Date: %2$s · Sending bank: %3$s. Verify it in Banxico\'s CEP before marking the order as paid.', 'lion-systems-bank-transfers-for-spei' ),
-				$rastreo,
-				$fecha,
-				$banco
-			)
-		);
+		if ( '' !== $anterior ) {
+			$order->update_meta_data( '_tsmx_correcciones', (int) $order->get_meta( '_tsmx_correcciones' ) + 1 );
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: clave de rastreo anterior, 2: clave de rastreo nueva, 3: fecha, 4: banco */
+					__( 'The customer corrected their SPEI payment notice. Previous tracking key: %1$s. New tracking key: %2$s · Date: %3$s · Sending bank: %4$s. Verify it in Banxico\'s CEP before marking the order as paid.', 'lion-systems-bank-transfers-for-spei' ),
+					$anterior,
+					$rastreo,
+					$fecha,
+					$banco
+				)
+			);
+		} else {
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: clave de rastreo, 2: fecha, 3: banco */
+					__( 'The customer reported their SPEI transfer. Tracking key: %1$s · Date: %2$s · Sending bank: %3$s. Verify it in Banxico\'s CEP before marking the order as paid.', 'lion-systems-bank-transfers-for-spei' ),
+					$rastreo,
+					$fecha,
+					$banco
+				)
+			);
+		}
 		$order->save();
 
-		self::avisar_tienda( $order, $rastreo, $fecha, $banco, $repetidos );
+		self::avisar_tienda( $order, $rastreo, $fecha, $banco, $repetidos, $anterior );
 
-		wc_add_notice( __( 'Thank you. We received your payment notice and will confirm your order as soon as we verify the transfer.', 'lion-systems-bank-transfers-for-spei' ) );
+		wc_add_notice(
+			'' !== $anterior
+				? __( 'Thank you. We updated your payment notice.', 'lion-systems-bank-transfers-for-spei' )
+				: __( 'Thank you. We received your payment notice and will confirm your order as soon as we verify the transfer.', 'lion-systems-bank-transfers-for-spei' )
+		);
 
 		// Regresa a la misma página: «Pedido recibido» (sirve a invitados) o «Mi cuenta → Pedido».
 		$destino = is_order_received_page() ? $order->get_checkout_order_received_url() : $order->get_view_order_url();
@@ -273,15 +357,19 @@ final class TSMX_Pago_Reportado {
 	 * @param string   $fecha     Fecha.
 	 * @param string   $banco     Banco emisor.
 	 * @param string[] $repetidos Otros pedidos con la misma clave.
+	 * @param string   $anterior  Clave de rastreo anterior, si el cliente corrigió su aviso.
 	 */
-	private static function avisar_tienda( $order, $rastreo, $fecha, $banco, $repetidos = array() ) {
+	private static function avisar_tienda( $order, $rastreo, $fecha, $banco, $repetidos = array(), $anterior = '' ) {
 		$para = get_option( 'woocommerce_email_from_address', get_option( 'admin_email' ) );
 		if ( ! is_email( $para ) ) {
 			return;
 		}
 		$asunto = sprintf(
-			/* translators: %s: número de pedido */
-			__( 'SPEI payment reported for order %s', 'lion-systems-bank-transfers-for-spei' ),
+			'' !== $anterior
+				/* translators: %s: número de pedido */
+				? __( 'SPEI payment notice corrected for order %s', 'lion-systems-bank-transfers-for-spei' )
+				/* translators: %s: número de pedido */
+				: __( 'SPEI payment reported for order %s', 'lion-systems-bank-transfers-for-spei' ),
 			$order->get_order_number()
 		);
 		$cuerpo = implode(
@@ -289,7 +377,7 @@ final class TSMX_Pago_Reportado {
 			array(
 				$asunto,
 				'',
-				__( 'Tracking key', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $rastreo,
+				__( 'Tracking key', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $rastreo . ( '' !== $anterior ? ' (' . __( 'Previous tracking key', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $anterior . ')' : '' ),
 				__( 'Date', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $fecha,
 				__( 'Sending bank', 'lion-systems-bank-transfers-for-spei' ) . ': ' . $banco,
 				__( 'Expected amount', 'lion-systems-bank-transfers-for-spei' ) . ': ' . wc_format_decimal( $order->get_total(), 2 ) . ' ' . $order->get_currency(),
