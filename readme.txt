@@ -14,6 +14,8 @@ Accept SPEI transfers to your Mexican CLABE with no gateway fees. Customers repo
 
 WooCommerce ships with "Direct bank transfer", but it is designed around IBAN and SWIFT. In Mexico people pay by **SPEI to an 18-digit CLABE**. This plugin adds a payment method built for that flow.
 
+**What you need:** a store in Mexican pesos (MXN), your 18-digit CLABE and the account holder's name. Setup takes about 2 minutes (see Installation).
+
 **For your customers**
 
 * Clear payment details on the order received page and in the order email: bank, beneficiary, CLABE, exact amount and payment concept.
@@ -48,11 +50,17 @@ Built by [Lion Systems](https://www.lionsystems.com.mx/), Mexico. This is an ind
 == Installation ==
 
 1. Install and activate the plugin.
-2. Go to WooCommerce → Settings → Payments → SPEI transfer.
-3. Enter bank, beneficiary and CLABE, and choose how many hours customers have to pay.
-4. Enable the method and save.
+2. Check that your store currency is Mexican peso (MXN) in WooCommerce → Settings → General. SPEI is only offered in MXN.
+3. Go to WooCommerce → Settings → Payments → SPEI transfer → Manage.
+4. Enter the beneficiary and your CLABE. The bank is detected from the CLABE, and the check digit is validated when you save.
+5. Tick "Enable", choose how many hours customers have to pay (48 by default) and save.
+6. Place a test order from a private browser window: you should see SPEI at checkout and your CLABE on the order received page.
 
 == Frequently Asked Questions ==
+
+= I enabled SPEI but my customers do not see it at checkout. Why? =
+
+SPEI is only shown when three things are true: the store currency is Mexican peso (MXN), the CLABE is saved and valid, and the beneficiary name is filled in. Check them in WooCommerce → Settings → General (currency) and WooCommerce → Settings → Payments → SPEI transfer, save, and place a test order from a private browser window.
 
 = Does it confirm payments automatically? =
 
