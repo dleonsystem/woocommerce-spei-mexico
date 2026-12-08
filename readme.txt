@@ -74,7 +74,7 @@ Not in this free plugin: here you verify each transfer in the CEP from its order
 
 = Can you set it up for me? =
 
-Yes, if you prefer not to do it yourself. Lion Systems offers an optional paid setup service, "SPEI ready in 48 hours": installation, your CLABE configuration, an end-to-end test with a real transfer, 30 minutes of training for whoever handles payments, and the first year of the Pro add-on. It costs $2,900 MXN + VAT, one-time. Details at [lionsystems.com.mx](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=wporg&utm_medium=readme&utm_campaign=spei-listo-48h). The plugin works the same without it.
+Yes, if you prefer not to do it yourself. Lion Systems offers an optional paid setup service, "SPEI ready in 48 hours": installation, your CLABE configuration, an end-to-end test with a real transfer, a recorded training video for whoever handles payments, and the first year of the Pro add-on. It costs $2,900 MXN + VAT, one-time. Details at [lionsystems.com.mx](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=wporg&utm_medium=readme&utm_campaign=spei-listo-48h). The plugin works the same without it.
 
 = Can I use my card or account number instead of the CLABE? =
 
