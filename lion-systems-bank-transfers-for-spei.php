@@ -133,7 +133,19 @@ add_action(
 		if ( ! in_array( $id, array( 'plugins', 'dashboard', 'woocommerce_page_wc-orders', 'edit-shop_order', 'woocommerce_page_wc-admin' ), true ) ) {
 			return;
 		}
+		$ocultar = wp_nonce_url( add_query_arg( 'tsmx_ocultar_aviso', '1' ), 'tsmx_ocultar_aviso' );
+		// Sin pesos mexicanos el método nunca aparece en el checkout: se dice claro en lugar de callar.
 		if ( 'MXN' !== get_woocommerce_currency() ) {
+			echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'SPEI only works in Mexican pesos.', 'lion-systems-bank-transfers-for-spei' ) . '</strong> '
+				. esc_html(
+					sprintf(
+						/* translators: %s: código de la moneda actual de la tienda, por ejemplo USD */
+						__( 'Your store currency is %s, so customers will not see SPEI at checkout. Change it to Mexican peso (MXN) to start charging by SPEI.', 'lion-systems-bank-transfers-for-spei' ),
+						get_woocommerce_currency()
+					)
+				)
+				. '</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=general' ) ) . '">' . esc_html__( 'Change the currency', 'lion-systems-bank-transfers-for-spei' ) . '</a> '
+				. '<a href="' . esc_url( $ocultar ) . '">' . esc_html__( 'Hide this notice', 'lion-systems-bank-transfers-for-spei' ) . '</a></p></div>';
 			return;
 		}
 		$ajustes = get_option( 'woocommerce_' . TSMX_Gateway::ID . '_settings', array() );
@@ -142,7 +154,6 @@ add_action(
 			return;
 		}
 		$configurar = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . TSMX_Gateway::ID );
-		$ocultar    = wp_nonce_url( add_query_arg( 'tsmx_ocultar_aviso', '1' ), 'tsmx_ocultar_aviso' );
 		echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'SPEI transfers are almost ready.', 'lion-systems-bank-transfers-for-spei' ) . '</strong> '
 			. esc_html__( 'Add your 18-digit CLABE and the beneficiary name, and enable the method, so your customers can pay by SPEI. It takes about 2 minutes.', 'lion-systems-bank-transfers-for-spei' )
 			. '</p><p><a class="button button-primary" href="' . esc_url( $configurar ) . '">' . esc_html__( 'Set up SPEI', 'lion-systems-bank-transfers-for-spei' ) . '</a> '
