@@ -53,6 +53,20 @@ final class TSMX_Clabe {
 	}
 
 	/**
+	 * Qué tiene mal la CLABE, para decirlo con precisión.
+	 *
+	 * @param string $clabe CLABE con o sin espacios.
+	 * @return string '' si es válida, 'longitud' si no tiene 18 dígitos, 'control' si el dígito de control no corresponde.
+	 */
+	public static function problema( $clabe ) {
+		$clabe = self::normalizar( $clabe );
+		if ( 18 !== strlen( $clabe ) ) {
+			return 'longitud';
+		}
+		return self::es_valida( $clabe ) ? '' : 'control';
+	}
+
+	/**
 	 * Formato legible: banco (3) plaza (3) cuenta (11) control (1).
 	 *
 	 * @param string $clabe CLABE.

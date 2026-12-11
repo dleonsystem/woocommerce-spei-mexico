@@ -129,7 +129,7 @@ final class TSMX_Pago_Reportado {
 			$order,
 			array(
 				'rastreo' => '',
-				'fecha'   => wp_date( 'Y-m-d' ),
+				'fecha'   => TSMX_Fechas::hoy(),
 				'banco'   => '',
 			),
 			false
@@ -154,7 +154,7 @@ final class TSMX_Pago_Reportado {
 	 * @param bool     $corregir Si es la corrección de un aviso ya enviado.
 	 */
 	private static function campos( $order, $valores, $corregir ) {
-		$hoy = wp_date( 'Y-m-d' );
+		$hoy = TSMX_Fechas::hoy();
 		// Los id son distintos en la corrección para no repetirlos si un tema imprime los dos formularios.
 		$suf = $corregir ? '_c' : '';
 		?>
@@ -199,17 +199,26 @@ final class TSMX_Pago_Reportado {
 			return;
 		}
 		$order_id = absint( wp_unslash( $_POST['tsmx_pedido'] ) );
+		// Si algo impide guardar el aviso, se dice al cliente: callar le haría creer que ya avisó.
+		$expirada = __( 'Your session expired and your payment notice was not sent. Please send it again.', 'lion-systems-bank-transfers-for-spei' );
 		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tsmx_nonce'] ) ), 'tsmx_reportar_' . $order_id ) ) {
+			wc_add_notice( $expirada, 'error' );
 			return;
 		}
 
 		$order = wc_get_order( $order_id );
 		$llave = isset( $_POST['tsmx_llave'] ) ? sanitize_text_field( wp_unslash( $_POST['tsmx_llave'] ) ) : '';
-		if ( ! self::pendiente( $order ) || ! hash_equals( $order->get_order_key(), $llave ) ) {
+		if ( ! $order instanceof WC_Order || ! hash_equals( $order->get_order_key(), $llave ) ) {
+			wc_add_notice( $expirada, 'error' );
+			return;
+		}
+		if ( ! self::pendiente( $order ) ) {
+			wc_add_notice( __( 'This order is no longer awaiting an SPEI payment, so the notice was not saved. If you already paid, contact the store.', 'lion-systems-bank-transfers-for-spei' ), 'error' );
 			return;
 		}
 		// Si el pedido es de un cliente con cuenta, solo ese cliente puede reportarlo.
 		if ( $order->get_customer_id() && get_current_user_id() !== $order->get_customer_id() ) {
+			wc_add_notice( __( 'Log in with the account that placed this order to send the payment notice.', 'lion-systems-bank-transfers-for-spei' ), 'error' );
 			return;
 		}
 		// Con un aviso ya guardado solo se acepta una corrección explícita, y un número limitado de veces.
@@ -227,8 +236,7 @@ final class TSMX_Pago_Reportado {
 		if ( ! preg_match( '/^[A-Z0-9]{6,30}$/', $rastreo ) ) {
 			$errores[] = __( 'The tracking key must have between 6 and 30 letters or numbers, without spaces.', 'lion-systems-bank-transfers-for-spei' );
 		}
-		$f = DateTime::createFromFormat( '!Y-m-d', $fecha, wp_timezone() );
-		if ( ! $f || $f->format( 'Y-m-d' ) !== $fecha || $fecha > wp_date( 'Y-m-d' ) ) {
+		if ( ! TSMX_Fechas::fecha_valida( $fecha ) ) {
 			$errores[] = __( 'Check the transfer date.', 'lion-systems-bank-transfers-for-spei' );
 		}
 		if ( '' === $banco ) {
@@ -252,6 +260,11 @@ final class TSMX_Pago_Reportado {
 		$order->update_meta_data( '_tsmx_banco_emisor', $banco );
 		$order->update_meta_data( '_tsmx_banco_emisor_clave', $clave );
 		$order->update_meta_data( '_tsmx_reportado', time() );
+		// Plazo para que la tienda confirme el pago: cuenta desde el primer aviso (corregirlo no lo alarga).
+		$vence_reporte = '' === $anterior ? TSMX_Vencimiento::plazo_reporte( time() ) : 0;
+		if ( $vence_reporte > 0 ) {
+			$order->update_meta_data( '_tsmx_vence_reporte', $vence_reporte );
+		}
 
 		// La misma clave de rastreo en otro pedido suele ser un comprobante reciclado: se avisa a la tienda.
 		// Al cliente no se le dice nada, para no revelar otros pedidos.
@@ -287,6 +300,9 @@ final class TSMX_Pago_Reportado {
 			);
 		}
 		$order->save();
+		if ( $vence_reporte > 0 ) {
+			TSMX_Vencimiento::programar( $order->get_id(), $vence_reporte );
+		}
 
 		self::avisar_tienda( $order, $rastreo, $fecha, $banco, $repetidos, $anterior );
 
@@ -317,6 +333,10 @@ final class TSMX_Pago_Reportado {
 				'type'           => 'shop_order',
 				'payment_method' => TSMX_Gateway::ID,
 				'exclude'        => array( $excluir ),
+				// Con pedidos en entradas (CPT) wc_get_orders ignora meta_query y devolvería los 5 pedidos
+				// más recientes; meta_key/meta_value sí se aplican ahí. Con HPOS se usa meta_query.
+				'meta_key'       => '_tsmx_rastreo', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- solo corre al reportar un pago.
+				'meta_value'     => $rastreo, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- solo corre al reportar un pago.
 				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- solo corre al reportar un pago.
 					array(
 						'key'   => '_tsmx_rastreo',
@@ -360,8 +380,8 @@ final class TSMX_Pago_Reportado {
 	 * @param string   $anterior  Clave de rastreo anterior, si el cliente corrigió su aviso.
 	 */
 	private static function avisar_tienda( $order, $rastreo, $fecha, $banco, $repetidos = array(), $anterior = '' ) {
-		$para = get_option( 'woocommerce_email_from_address', get_option( 'admin_email' ) );
-		if ( ! is_email( $para ) ) {
+		$para = self::destinatario_tienda( $order );
+		if ( '' === $para ) {
 			return;
 		}
 		$asunto = sprintf(
@@ -388,6 +408,32 @@ final class TSMX_Pago_Reportado {
 			)
 		);
 		wp_mail( $para, $asunto, $cuerpo );
+	}
+
+	/**
+	 * A quién avisar en la tienda: a quien recibe el correo «Nuevo pedido» de WooCommerce
+	 * (el remitente de los correos suele ser un «noreply» que nadie lee); si no hay, al administrador.
+	 *
+	 * @param WC_Order $order Pedido.
+	 * @return string Correos separados por coma; vacío si no hay ninguno válido.
+	 */
+	private static function destinatario_tienda( $order ) {
+		$para    = '';
+		$correos = function_exists( 'WC' ) && WC()->mailer() ? WC()->mailer()->get_emails() : array();
+		if ( isset( $correos['WC_Email_New_Order'] ) && is_callable( array( $correos['WC_Email_New_Order'], 'get_recipient' ) ) ) {
+			$para = (string) $correos['WC_Email_New_Order']->get_recipient();
+		}
+		if ( '' === trim( $para ) ) {
+			$para = (string) get_option( 'admin_email' );
+		}
+		/**
+		 * Cambia a quién se envía el aviso de pago reportado.
+		 *
+		 * @param string   $para  Correos separados por coma.
+		 * @param WC_Order $order Pedido.
+		 */
+		$para = (string) apply_filters( 'tsmx_destinatario_aviso_pago', $para, $order );
+		return implode( ',', array_filter( array_map( 'trim', explode( ',', $para ) ), 'is_email' ) );
 	}
 
 	/**
@@ -432,7 +478,7 @@ final class TSMX_Pago_Reportado {
 		}
 
 		$pasarela = self::pasarela();
-		$clabe    = $pasarela ? TSMX_Clabe::normalizar( $pasarela->get_option( 'clabe' ) ) : '';
+		$clabe    = $pasarela ? $pasarela->clabe_pedido( $order ) : TSMX_Clabe::normalizar( $order->get_meta( '_tsmx_clabe' ) );
 		$datos    = array(
 			__( 'Tracking key', 'lion-systems-bank-transfers-for-spei' ) => $rastreo,
 			__( 'Date', 'lion-systems-bank-transfers-for-spei' )            => (string) $order->get_meta( '_tsmx_fecha' ),
@@ -449,6 +495,16 @@ final class TSMX_Pago_Reportado {
 			echo '<li><strong>' . esc_html( $etiqueta ) . ':</strong> ' . esc_html( $valor ) . '</li>';
 		}
 		echo '</ul>';
+		$vence_reporte = (int) $order->get_meta( '_tsmx_vence_reporte' );
+		if ( $vence_reporte > 0 && $order->has_status( 'on-hold' ) ) {
+			echo '<p>' . esc_html(
+				sprintf(
+					/* translators: %s: fecha límite */
+					__( 'If you do not confirm the payment, the order will be cancelled automatically on %s.', 'lion-systems-bank-transfers-for-spei' ),
+					TSMX_Gateway::fecha_legible( $vence_reporte )
+				)
+			) . '</p>';
+		}
 		echo '<p>' . esc_html__( 'Enter these details in Banxico\'s CEP. If the receipt is found, change the order to “Processing”.', 'lion-systems-bank-transfers-for-spei' ) . '</p>';
 		echo '<p><a class="button" href="' . esc_url( self::URL_CEP ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open Banxico CEP', 'lion-systems-bank-transfers-for-spei' ) . '</a></p>';
 

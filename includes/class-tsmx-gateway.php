@@ -121,6 +121,17 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 					'step' => '1',
 				),
 			),
+			'horas_confirmar' => array(
+				'title'             => __( 'Hours to confirm a reported payment', 'lion-systems-bank-transfers-for-spei' ),
+				'type'              => 'number',
+				'description'       => __( 'If the customer reported a payment but you do not mark the order as paid within this time after the report, the order is cancelled and stock is released. 0 = never cancel orders with a reported payment.', 'lion-systems-bank-transfers-for-spei' ),
+				'default'           => '72',
+				'custom_attributes' => array(
+					'min'  => '0',
+					'max'  => '720',
+					'step' => '1',
+				),
+			),
 			'instrucciones' => array(
 				'title'       => __( 'Additional instructions (optional)', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'textarea',
@@ -167,11 +178,32 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	 */
 	public function validate_clabe_field( $key, $value ) {
 		$clabe = TSMX_Clabe::normalizar( $value );
-		if ( '' !== $clabe && ! TSMX_Clabe::es_valida( $clabe ) ) {
-			WC_Admin_Settings::add_error( __( 'The CLABE is not valid: check that it has exactly 18 digits. The CLABE change was not saved.', 'lion-systems-bank-transfers-for-spei' ) );
+		if ( '' !== $clabe && '' !== TSMX_Clabe::problema( $clabe ) ) {
+			WC_Admin_Settings::add_error( self::error_clabe( $clabe ) );
 			return $this->get_option( 'clabe' );
 		}
 		return $clabe;
+	}
+
+	/**
+	 * Mensaje que dice qué tiene mal la CLABE: la cantidad de dígitos o el dígito de control.
+	 *
+	 * @param string $clabe CLABE capturada.
+	 * @return string Vacío si la CLABE es válida.
+	 */
+	public static function error_clabe( $clabe ) {
+		$clabe = TSMX_Clabe::normalizar( $clabe );
+		switch ( TSMX_Clabe::problema( $clabe ) ) {
+			case 'longitud':
+				return sprintf(
+					/* translators: %d: cantidad de dígitos capturados */
+					__( 'The CLABE is not valid: it must have exactly 18 digits and you typed %d. The CLABE change was not saved.', 'lion-systems-bank-transfers-for-spei' ),
+					strlen( $clabe )
+				);
+			case 'control':
+				return __( 'The CLABE is not valid: it has 18 digits, but the last one (the check digit) does not match the other 17. There is probably a typo; copy it again from your bank. The CLABE change was not saved.', 'lion-systems-bank-transfers-for-spei' );
+		}
+		return '';
 	}
 
 	/**
@@ -184,6 +216,17 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	public function validate_horas_limite_field( $key, $value ) {
 		// absint() convertiría -5 en 5; un valor negativo debe quedar en 0.
 		return (string) min( 720, max( 0, (int) $value ) );
+	}
+
+	/**
+	 * Valida las horas para confirmar un pago reportado (mismo rango que las horas límite).
+	 *
+	 * @param string $key   Clave del campo.
+	 * @param string $value Valor capturado.
+	 * @return string
+	 */
+	public function validate_horas_confirmar_field( $key, $value ) {
+		return $this->validate_horas_limite_field( $key, $value );
 	}
 
 	/**
@@ -281,10 +324,19 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 		$order = wc_get_order( $order_id );
 		$horas = absint( $this->get_option( 'horas_limite', 48 ) );
 
+		// La cuenta que ve el cliente queda fija en el pedido: si la tienda cambia de CLABE después,
+		// este pedido sigue mostrando (y validándose contra) la cuenta a la que se le pidió pagar.
+		$order->update_meta_data( '_tsmx_clabe', TSMX_Clabe::normalizar( $this->get_option( 'clabe' ) ) );
+		$order->update_meta_data( '_tsmx_banco', $this->nombre_banco( $this->get_option( 'clabe' ) ) );
+		$order->update_meta_data( '_tsmx_beneficiario', (string) $this->get_option( 'beneficiario' ) );
+
+		$vence = 0;
 		if ( $horas > 0 ) {
 			$vence = time() + ( $horas * HOUR_IN_SECONDS );
 			$order->update_meta_data( '_tsmx_vence', $vence );
-			$order->save();
+		}
+		$order->save();
+		if ( $vence > 0 ) {
 			TSMX_Vencimiento::programar( $order->get_id(), $vence );
 		}
 
@@ -308,12 +360,16 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	 * @return array
 	 */
 	public function datos_pago( $order ) {
-		$numero = $order->get_order_number();
-		$datos  = array(
-			'banco'        => '' !== trim( (string) $this->get_option( 'banco' ) ) ? $this->get_option( 'banco' ) : TSMX_Bancos::nombre( TSMX_Bancos::desde_clabe( $this->get_option( 'clabe' ) ) ),
-			'banco_clave'  => TSMX_Bancos::desde_clabe( $this->get_option( 'clabe' ) ),
-			'beneficiario' => $this->get_option( 'beneficiario' ),
-			'clabe'        => TSMX_Clabe::normalizar( $this->get_option( 'clabe' ) ),
+		$numero       = $order->get_order_number();
+		$clabe        = $this->clabe_pedido( $order );
+		$guardada     = '' !== (string) $order->get_meta( '_tsmx_clabe' );
+		$banco        = $guardada ? (string) $order->get_meta( '_tsmx_banco' ) : '';
+		$beneficiario = $guardada ? (string) $order->get_meta( '_tsmx_beneficiario' ) : '';
+		$datos        = array(
+			'banco'        => '' !== $banco ? $banco : $this->nombre_banco( $clabe ),
+			'banco_clave'  => TSMX_Bancos::desde_clabe( $clabe ),
+			'beneficiario' => '' !== $beneficiario ? $beneficiario : $this->get_option( 'beneficiario' ),
+			'clabe'        => $clabe,
 			'rfc'          => $this->get_option( 'rfc' ),
 			'monto'        => $order->get_total(),
 			'concepto'     => sprintf(
@@ -334,13 +390,40 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	}
 
 	/**
-	 * Fecha límite legible en la zona horaria del sitio.
+	 * CLABE a la que se pidió pagar este pedido: la guardada al hacer el pedido
+	 * o, en pedidos anteriores a la 0.2.7, la de los ajustes actuales.
+	 *
+	 * @param WC_Order $order Pedido.
+	 * @return string
+	 */
+	public function clabe_pedido( $order ) {
+		$clabe = TSMX_Clabe::normalizar( $order->get_meta( '_tsmx_clabe' ) );
+		return '' !== $clabe ? $clabe : TSMX_Clabe::normalizar( $this->get_option( 'clabe' ) );
+	}
+
+	/**
+	 * Nombre del banco: el escrito en ajustes o, si está vacío, el que corresponde a la CLABE.
+	 *
+	 * @param string $clabe CLABE.
+	 * @return string
+	 */
+	private function nombre_banco( $clabe ) {
+		$banco = trim( (string) $this->get_option( 'banco' ) );
+		return '' !== $banco ? $banco : TSMX_Bancos::nombre( TSMX_Bancos::desde_clabe( $clabe ) );
+	}
+
+	/**
+	 * Fecha límite legible en la hora del centro de México, que es la que usa SPEI.
 	 *
 	 * @param int $timestamp Marca de tiempo.
 	 * @return string
 	 */
 	public static function fecha_legible( $timestamp ) {
-		return wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $timestamp );
+		return sprintf(
+			/* translators: %s: fecha y hora */
+			__( '%s (central Mexico time)', 'lion-systems-bank-transfers-for-spei' ),
+			TSMX_Fechas::legible( $timestamp )
+		);
 	}
 
 	/**
@@ -367,18 +450,19 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 	 */
 	public function imprimir_instrucciones( $order ) {
 		$d     = $this->datos_pago( $order );
+		// Etiqueta, valor visible, valor que se copia y nombre accesible del botón de copiar.
 		$filas = array(
-			array( __( 'Bank', 'lion-systems-bank-transfers-for-spei' ), $d['banco'], '' ),
-			array( __( 'Beneficiary', 'lion-systems-bank-transfers-for-spei' ), $d['beneficiario'], $d['beneficiario'] ),
-			array( __( 'CLABE', 'lion-systems-bank-transfers-for-spei' ), TSMX_Clabe::formatear( $d['clabe'] ), $d['clabe'] ),
-			array( __( 'Exact amount', 'lion-systems-bank-transfers-for-spei' ), wc_price( $d['monto'], array( 'currency' => $order->get_currency() ) ), wc_format_decimal( $d['monto'], 2 ) ),
-			array( __( 'Payment concept', 'lion-systems-bank-transfers-for-spei' ), $d['concepto'], $d['concepto'] ),
+			array( __( 'Bank', 'lion-systems-bank-transfers-for-spei' ), $d['banco'], '', '' ),
+			array( __( 'Beneficiary', 'lion-systems-bank-transfers-for-spei' ), $d['beneficiario'], $d['beneficiario'], __( 'Copy beneficiary', 'lion-systems-bank-transfers-for-spei' ) ),
+			array( __( 'CLABE', 'lion-systems-bank-transfers-for-spei' ), TSMX_Clabe::formatear( $d['clabe'] ), $d['clabe'], __( 'Copy CLABE', 'lion-systems-bank-transfers-for-spei' ) ),
+			array( __( 'Exact amount', 'lion-systems-bank-transfers-for-spei' ), wc_price( $d['monto'], array( 'currency' => $order->get_currency() ) ), wc_format_decimal( $d['monto'], 2 ), __( 'Copy exact amount', 'lion-systems-bank-transfers-for-spei' ) ),
+			array( __( 'Payment concept', 'lion-systems-bank-transfers-for-spei' ), $d['concepto'], $d['concepto'], __( 'Copy payment concept', 'lion-systems-bank-transfers-for-spei' ) ),
 		);
 		if ( '' !== $d['referencia'] ) {
-			$filas[] = array( __( 'Numeric reference', 'lion-systems-bank-transfers-for-spei' ), $d['referencia'], $d['referencia'] );
+			$filas[] = array( __( 'Numeric reference', 'lion-systems-bank-transfers-for-spei' ), $d['referencia'], $d['referencia'], __( 'Copy numeric reference', 'lion-systems-bank-transfers-for-spei' ) );
 		}
 		if ( '' !== $d['rfc'] ) {
-			$filas[] = array( __( 'RFC', 'lion-systems-bank-transfers-for-spei' ), $d['rfc'], '' );
+			$filas[] = array( __( 'RFC', 'lion-systems-bank-transfers-for-spei' ), $d['rfc'], '', '' );
 		}
 
 		echo '<section class="tsmx-instrucciones">';
@@ -391,11 +475,13 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 			}
 			echo '<tr><th scope="row">' . esc_html( $fila[0] ) . '</th><td>' . wp_kses_post( $fila[1] );
 			if ( '' !== $fila[2] ) {
-				echo ' <button type="button" class="button tsmx-copiar" data-valor="' . esc_attr( $fila[2] ) . '" data-copiado="' . esc_attr__( 'Copied', 'lion-systems-bank-transfers-for-spei' ) . '">' . esc_html__( 'Copy', 'lion-systems-bank-transfers-for-spei' ) . '</button>';
+				echo ' <button type="button" class="button tsmx-copiar" aria-label="' . esc_attr( $fila[3] ) . '" data-valor="' . esc_attr( $fila[2] ) . '">' . esc_html__( 'Copy', 'lion-systems-bank-transfers-for-spei' ) . '</button>';
 			}
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
+		// Resultado de cada copia: visible y anunciado por lectores de pantalla.
+		echo '<p class="tsmx-anuncio" role="status" aria-live="polite" data-copiado="' . esc_attr__( 'Copied. Paste it in your banking app.', 'lion-systems-bank-transfers-for-spei' ) . '" data-error="' . esc_attr__( 'Could not copy. Select the text and copy it manually.', 'lion-systems-bank-transfers-for-spei' ) . '" data-boton="' . esc_attr__( 'Copied', 'lion-systems-bank-transfers-for-spei' ) . '"></p>';
 
 		if ( $d['vence'] > 0 ) {
 			echo '<p class="tsmx-vence"><strong>' . esc_html(
