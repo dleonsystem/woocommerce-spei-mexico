@@ -432,7 +432,7 @@ final class TSMX_Pago_Reportado {
 		 * @param string   $para  Correos separados por coma.
 		 * @param WC_Order $order Pedido.
 		 */
-		$para = (string) apply_filters( 'tsmx_destinatario_aviso_pago', $para, $order );
+		$para = (string) apply_filters_ref_array( 'tsmx_destinatario_aviso_pago', array( $para, $order ) );
 		return implode( ',', array_filter( array_map( 'trim', explode( ',', $para ) ), 'is_email' ) );
 	}
 

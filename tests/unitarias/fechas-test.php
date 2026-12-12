@@ -3,7 +3,7 @@
 // Las fechas de SPEI van en hora del centro de México aunque el sitio o PHP estén en UTC.
 define( 'ABSPATH', __DIR__ );
 date_default_timezone_set( 'UTC' );
-require __DIR__ . '/../../includes/class-tsmx-fechas.php';
+require_once __DIR__ . '/../../includes/class-tsmx-fechas.php';
 $fallas = 0;
 function verifica( $cond, $msg ) { global $fallas; echo ( $cond ? 'OK   ' : 'FALLA ' ) . $msg . "\n"; if ( ! $cond ) { $fallas++; } }
 verifica( 'America/Mexico_City' === TSMX_Fechas::zona()->getName(), 'zona America/Mexico_City' );
