@@ -12,6 +12,10 @@ verifica( TSMX_Clabe::es_valida( '032 180 00011835971 9' ), 'acepta espacios' );
 verifica( ! TSMX_Clabe::es_valida( '032180000118359718' ), 'rechaza dígito de control erróneo' );
 verifica( ! TSMX_Clabe::es_valida( '03218000011835971' ), 'rechaza 17 dígitos' );
 verifica( ! TSMX_Clabe::es_valida( '' ), 'rechaza vacío' );
+verifica( '' === TSMX_Clabe::problema( '032 180 00011835971 9' ), 'problema: ninguno en CLABE válida' );
+verifica( 'longitud' === TSMX_Clabe::problema( '03218000011835971' ), 'problema: 17 dígitos es de longitud' );
+verifica( 'longitud' === TSMX_Clabe::problema( '0321800001183597190' ), 'problema: 19 dígitos es de longitud' );
+verifica( 'control' === TSMX_Clabe::problema( '032180000118359718' ), 'problema: 18 dígitos con dígito erróneo es de control' );
 verifica( '032 180 00011835971 9' === TSMX_Clabe::formatear( '032180000118359719' ), 'formato legible' );
 // Toda CLABE construida con su dígito calculado debe validar.
 for ( $i = 0; $i < 500; $i++ ) { $b = ''; for ( $j = 0; $j < 17; $j++ ) { $b .= (string) random_int( 0, 9 ); } if ( ! TSMX_Clabe::es_valida( $b . TSMX_Clabe::digito_control( $b ) ) ) { $fallas++; } }

@@ -163,9 +163,6 @@ msgstr "Algunos bancos lo piden al dar de alta la cuenta destino."
 msgid "Thank you. We received your payment notice and will confirm your order as soon as we verify the transfer."
 msgstr "Gracias. Recibimos tu aviso de pago y confirmaremos tu pedido en cuanto validemos la transferencia."
 
-msgid "The CLABE is not valid: check that it has exactly 18 digits. The CLABE change was not saved."
-msgstr "La CLABE no es válida: revisa que tenga 18 dígitos y que no falte ni sobre ninguno. No se guardó el cambio de CLABE."
-
 msgid "The check digit is validated to prevent typing mistakes."
 msgstr "Se valida el dígito de control para evitar errores de captura."
 
@@ -236,3 +233,62 @@ msgstr "¿Prefieres que lo dejemos listo? SPEI funcionando en 48 horas, con prue
 
 msgid "See the service"
 msgstr "Ver el servicio"
+
+msgid "Hours to confirm a reported payment"
+msgstr "Horas para confirmar un pago reportado"
+
+msgid "If the customer reported a payment but you do not mark the order as paid within this time after the report, the order is cancelled and stock is released. 0 = never cancel orders with a reported payment."
+msgstr "Si el cliente reportó un pago pero no marcas el pedido como pagado dentro de este tiempo después del aviso, el pedido se cancela y se libera el inventario. 0 = nunca cancelar pedidos con pago reportado."
+
+#, php-format
+msgid "The CLABE is not valid: it must have exactly 18 digits and you typed %d. The CLABE change was not saved."
+msgstr "La CLABE no es válida: debe tener exactamente 18 dígitos y escribiste %d. No se guardó el cambio de CLABE."
+
+msgid "The CLABE is not valid: it has 18 digits, but the last one (the check digit) does not match the other 17. There is probably a typo; copy it again from your bank. The CLABE change was not saved."
+msgstr "La CLABE no es válida: tiene 18 dígitos, pero el último (el dígito de control) no corresponde a los otros 17. Probablemente hay un error de captura; cópiala de nuevo desde tu banco. No se guardó el cambio de CLABE."
+
+#, php-format
+msgid "%s (central Mexico time)"
+msgstr "%s (hora del centro de México)"
+
+msgid "Copy beneficiary"
+msgstr "Copiar beneficiario"
+
+msgid "Copy CLABE"
+msgstr "Copiar CLABE"
+
+msgid "Copy exact amount"
+msgstr "Copiar monto exacto"
+
+msgid "Copy payment concept"
+msgstr "Copiar concepto de pago"
+
+msgid "Copy numeric reference"
+msgstr "Copiar referencia numérica"
+
+msgid "Copied. Paste it in your banking app."
+msgstr "Copiado. Pégalo en la app de tu banco."
+
+msgid "Could not copy. Select the text and copy it manually."
+msgstr "No se pudo copiar. Selecciona el texto y cópialo a mano."
+
+msgid "Your session expired and your payment notice was not sent. Please send it again."
+msgstr "Tu sesión expiró y tu aviso de pago no se envió. Vuelve a enviarlo, por favor."
+
+msgid "This order is no longer awaiting an SPEI payment, so the notice was not saved. If you already paid, contact the store."
+msgstr "Este pedido ya no está esperando un pago SPEI, así que el aviso no se guardó. Si ya pagaste, comunícate con la tienda."
+
+msgid "Log in with the account that placed this order to send the payment notice."
+msgstr "Inicia sesión con la cuenta que hizo este pedido para enviar el aviso de pago."
+
+#, php-format
+msgid "If you do not confirm the payment, the order will be cancelled automatically on %s."
+msgstr "Si no confirmas el pago, el pedido se cancelará automáticamente el %s."
+
+#, php-format
+msgid "Cancelled automatically: the customer reported an SPEI payment (tracking key %1$s, reported on %2$s), but it was not confirmed within the time set in the SPEI settings. Stock was released. If the transfer did arrive, change the order status manually."
+msgstr "Cancelado automáticamente: el cliente reportó un pago SPEI (clave de rastreo %1$s, reportado el %2$s), pero no se confirmó dentro del tiempo fijado en los ajustes de SPEI. Se liberó el inventario. Si la transferencia sí llegó, cambia el estado del pedido a mano."
+
+#, php-format
+msgid "Not cancelled automatically because the customer reported an SPEI payment. Verify it in Banxico's CEP. If it is not confirmed, the order will be cancelled on %s."
+msgstr "No se canceló automáticamente porque el cliente reportó un pago SPEI. Valídalo en el CEP de Banxico. Si no se confirma, el pedido se cancelará el %s."

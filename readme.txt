@@ -2,9 +2,9 @@
 Contributors: dleon55
 Tags: spei, clabe, transferencia bancaria, bank transfer, comprobante de pago
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.6
+Stable tag: 0.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ WooCommerce ships with "Direct bank transfer", but it is designed around IBAN an
 * Validates your CLABE check digit when you save it, so you never publish a mistyped account.
 * Orders stay "On hold" and stock is reserved.
 * Unpaid orders are cancelled automatically after the hours you choose (48 by default), releasing stock.
-* If the customer already reported a payment, the order is not cancelled and you get an email.
+* If the customer already reported a payment, the order is not cancelled and you get an email. If you do not confirm it within the hours you choose (72 by default; 0 = never), the order is cancelled and stock is released.
 * An order screen box with everything you need to verify the transfer in Banxico's CEP (Comprobante Electrónico de Pago).
 * Compatible with the Cart and Checkout blocks and with High-Performance Order Storage (HPOS).
 * No gateway account, no per-transaction fees, and no data sent to third parties.
@@ -90,7 +90,7 @@ Each order has its own payment concept ("Order" plus the order number) and the e
 
 = Can I change the 48 hours? What if the customer pays on a weekend? =
 
-Yes. In the settings you choose from 0 to 720 hours; with 0, orders are never cancelled automatically. Meanwhile the order stays "On hold" and stock is reserved. If the customer reports the tracking key before the deadline, the order is no longer cancelled and you get an email. A sale paid on a weekend is not lost, even if you check it on Monday.
+Yes. In the settings you choose from 0 to 720 hours; with 0, orders are never cancelled automatically. Meanwhile the order stays "On hold" and stock is reserved. If the customer reports the tracking key before the deadline, the order is not cancelled at that deadline and you get an email; you then have the "Hours to confirm a reported payment" (72 by default, 0 = never cancel) to verify it and mark it as paid. Dates and deadlines use central Mexico time, the time SPEI runs on. A sale paid on a weekend is not lost, even if you check it on Monday.
 
 = What happens if a customer pays after the order was cancelled? =
 
@@ -126,6 +126,17 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 8. Order notes after an automatic cancellation: the unpaid order is cancelled and stock is released.
 
 == Changelog ==
+
+= 0.2.7 =
+* Fix: the "payment reported" email now goes to the recipient of WooCommerce's "New order" email (or the site admin email) instead of the "From" address, which is often a no-reply mailbox. Developers can change it with the `tsmx_destinatario_aviso_pago` filter.
+* Fix: if the customer's session expired, the order key does not match, the order is no longer on hold or another account placed it, the customer now sees an error asking to send the notice again instead of a silent failure.
+* New: "Hours to confirm a reported payment" setting (72 by default; 0 = never). An order whose payment was reported but not confirmed by the store in that time is cancelled automatically with an order note, so a fake tracking key no longer reserves stock forever. Payments reported before this version are never cancelled at once: if their original payment deadline has not passed yet, the confirmation period starts counting at that deadline.
+* Fix: transfer date, date limit and deadlines use central Mexico time (America/Mexico_City) even if the site timezone is UTC.
+* Accessibility: "Copy" buttons are at least 44 × 44 px, say what they copy ("Copy CLABE"…) and announce whether the copy worked.
+* Settings: the CLABE error says whether it does not have 18 digits or the check digit is wrong.
+* Each order keeps the CLABE, bank and beneficiary shown to the customer at checkout, so changing your CLABE later does not change the details of orders already placed.
+* Fix: with orders stored as posts (no HPOS), the reused tracking key warning only looked at the 5 most recent SPEI orders; it now searches all of them.
+* Tested with WordPress 7.2.
 
 = 0.2.6 =
 * New: customers can correct their payment notice (tracking key, date or bank) while the order is still on hold, up to 3 times. The store gets an order note and an email with the previous and the new tracking key.

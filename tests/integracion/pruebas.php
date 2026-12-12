@@ -58,7 +58,7 @@ function reportar( $o, $rastreo, $extra = array() ) {
 			'tsmx_nonce'   => wp_create_nonce( 'tsmx_reportar_' . $o->get_id() ),
 			'tsmx_llave'   => $o->get_order_key(),
 			'tsmx_rastreo' => $rastreo,
-			'tsmx_fecha'   => wp_date( 'Y-m-d' ),
+			'tsmx_fecha'   => TSMX_Fechas::hoy(),
 			'tsmx_banco'   => '40012',
 		),
 		$extra['post'] ?? array()
@@ -122,6 +122,10 @@ ver( 'guardar una CLABE inválida conserva la anterior', $gw->get_option( 'clabe
 ver( 'guardar una CLABE con espacios la normaliza', '032180000118359719' === $gw->validate_clabe_field( 'clabe', '032 180 00011835971 9' ) );
 ver( 'horas: negativo pasa a 0', '0' === $gw->validate_horas_limite_field( 'horas_limite', '-5' ) );
 ver( 'horas: tope de 720', '720' === $gw->validate_horas_limite_field( 'horas_limite', '9999' ) );
+ver( 'horas para confirmar: negativo pasa a 0 y tope de 720', '0' === $gw->validate_horas_confirmar_field( 'horas_confirmar', '-1' ) && '720' === $gw->validate_horas_confirmar_field( 'horas_confirmar', '999' ) );
+ver( 'CLABE corta: el mensaje dice que faltan dígitos', str_contains( TSMX_Gateway::error_clabe( '03218000011835971' ), 'exactly 18 digits' ) && str_contains( TSMX_Gateway::error_clabe( '03218000011835971' ), '17' ) );
+ver( 'CLABE con dígito de control erróneo: el mensaje habla del dígito de control', str_contains( TSMX_Gateway::error_clabe( '032180000118359718' ), 'check digit' ) && ! str_contains( TSMX_Gateway::error_clabe( '032180000118359718' ), 'exactly 18' ) );
+ver( 'CLABE válida: sin mensaje', '' === TSMX_Gateway::error_clabe( '032180000118359719' ) );
 
 // ---------------------------------------------------------------- Pago: queda en espera, aparta inventario y programa la cancelación.
 $s0 = stock( $prod );
@@ -133,6 +137,7 @@ ver( 'el pedido queda «En espera»', $p->has_status( 'on-hold' ) );
 ver( 'aparta inventario (10 → 9)', $s0 - 1 === stock( $prod ) );
 $horas = absint( $gw->get_option( 'horas_limite', 48 ) );
 ver( "guarda el vencimiento a {$horas} h", abs( (int) $p->get_meta( '_tsmx_vence' ) - ( time() + $horas * HOUR_IN_SECONDS ) ) < 120 );
+ver( 'guarda en el pedido la CLABE mostrada al cliente', '032180000118359719' === $p->get_meta( '_tsmx_clabe' ) && 'Tienda CI' === $p->get_meta( '_tsmx_beneficiario' ) );
 ver( 'programa la cancelación en Action Scheduler', false !== as_next_scheduled_action( TSMX_Vencimiento::HOOK, array( 'order_id' => $p->get_id() ), TSMX_Vencimiento::GRUPO ) );
 
 // Instrucciones al cliente.
@@ -141,6 +146,19 @@ $gw->imprimir_instrucciones( $p );
 $html = ob_get_clean();
 ver( 'instrucciones con la CLABE formateada', str_contains( $html, '032 180 00011835971 9' ) );
 ver( 'instrucciones con el beneficiario', str_contains( $html, 'Tienda CI' ) );
+ver( 'botón de copiar con nombre accesible de lo que copia', str_contains( $html, 'aria-label="Copy CLABE"' ) );
+ver( 'región aria-live para anunciar la copia', str_contains( $html, 'tsmx-anuncio' ) && str_contains( $html, 'aria-live="polite"' ) );
+ver( 'la hora límite se muestra en hora del centro de México', str_contains( $html, wp_date( get_option( 'time_format' ), (int) $p->get_meta( '_tsmx_vence' ), new DateTimeZone( 'America/Mexico_City' ) ) ) );
+// Si la tienda cambia de CLABE, el pedido sigue mostrando la cuenta a la que se le pidió pagar.
+$respaldo_clabe = $gw->settings['clabe'];
+$gw->settings['clabe'] = '012180000118359713';
+ob_start();
+$gw->imprimir_instrucciones( $p );
+$html = ob_get_clean();
+ver( 'CLABE nueva en ajustes: el pedido conserva la CLABE guardada', str_contains( $html, '032 180 00011835971 9' ) && ! str_contains( $html, '012 180' ) );
+$viejo = pedido( $prod );
+ver( 'pedido anterior a 0.2.7 (sin CLABE guardada): usa la de los ajustes', '012180000118359713' === $gw->datos_pago( wc_get_order( $viejo->get_id() ) )['clabe'] );
+$gw->settings['clabe'] = $respaldo_clabe;
 ob_start();
 TSMX_Pago_Reportado::formulario( $p, true );
 ver( 'formulario «Ya pagué» con la clave de rastreo', str_contains( ob_get_clean(), 'tsmx_rastreo' ) );
@@ -168,12 +186,17 @@ ver( 'no toca pedidos de otros métodos', wc_get_order( $otro->get_id() )->has_s
 ver( 'clave con espacios: rechazada sin redirigir', 'SIN REDIRECT' === reportar( $q, 'MBAN 123' ) );
 ver( '… y avisa al cliente', 1 === count( wc_get_notices( 'error' ) ) );
 wc_clear_notices();
-$manana = wp_date( 'Y-m-d', time() + DAY_IN_SECONDS );
+$manana = TSMX_Fechas::hoy( time() + DAY_IN_SECONDS );
 ver( 'fecha futura: rechazada', 'SIN REDIRECT' === reportar( $q, $K . 'X', array( 'post' => array( 'tsmx_fecha' => $manana ) ) ) );
 ver( 'banco inexistente: rechazado', 'SIN REDIRECT' === reportar( $q, $K . 'X', array( 'post' => array( 'tsmx_banco' => '99999' ) ) ) );
 wc_clear_notices();
-ver( 'llave de pedido equivocada: se ignora', 'SIN REDIRECT' === reportar( $q, $K . 'X', array( 'post' => array( 'tsmx_llave' => 'wc_order_falsa' ) ) ) );
-ver( 'nonce equivocado: se ignora', 'SIN REDIRECT' === reportar( $q, $K . 'X', array( 'post' => array( 'tsmx_nonce' => 'x' ) ) ) );
+ver( 'llave de pedido equivocada: no se guarda', 'SIN REDIRECT' === reportar( $q, $K . 'X', array( 'post' => array( 'tsmx_llave' => 'wc_order_falsa' ) ) ) );
+ver( '… y avisa al cliente que vuelva a enviarlo', 1 === count( wc_get_notices( 'error' ) ) );
+wc_clear_notices();
+ver( 'nonce vencido: no se guarda', 'SIN REDIRECT' === reportar( $q, $K . 'X', array( 'post' => array( 'tsmx_nonce' => 'x' ) ) ) );
+$avisos = wc_get_notices( 'error' );
+ver( '… y avisa al cliente que su sesión expiró', 1 === count( $avisos ) && str_contains( wp_json_encode( $avisos ), 'session expired' ) );
+wc_clear_notices();
 ver( 'nada de lo anterior guardó clave', '' === wc_get_order( $q->get_id() )->get_meta( '_tsmx_rastreo' ) );
 
 $cliente = wp_insert_user( array( 'user_login' => 'cliente' . wp_rand( 1000, 99999 ), 'user_pass' => wp_generate_password(), 'role' => 'customer' ) );
@@ -182,12 +205,19 @@ $ajeno->set_customer_id( $cliente );
 $ajeno->save();
 $gw->process_payment( $ajeno->get_id() );
 ver( 'pedido de cliente con cuenta: un invitado no puede reportarlo', 'SIN REDIRECT' === reportar( wc_get_order( $ajeno->get_id() ), $K . 'Y' ) );
+ver( '… y se le pide entrar con su cuenta', 1 === count( wc_get_notices( 'error' ) ) );
+wc_clear_notices();
 
 $otro->update_meta_data( '_tsmx_rastreo', $K );
 $otro->save();
 $a = $q;
+$n = count( $GLOBALS['correos'] );
 ver( 'reporte válido redirige', str_starts_with( reportar( $a, strtolower( $K ) ), 'REDIRECT' ) );
 $a = wc_get_order( $a->get_id() );
+$nuevo_pedido = WC()->mailer()->get_emails()['WC_Email_New_Order']->get_recipient();
+ver( 'el aviso a la tienda va a quien recibe «Nuevo pedido», no al remitente', isset( $GLOBALS['correos'][ $n ]['to'] ) && $nuevo_pedido === $GLOBALS['correos'][ $n ]['to'] );
+ver( 'guarda el plazo para confirmar el pago (72 h)', abs( (int) $a->get_meta( '_tsmx_vence_reporte' ) - ( (int) $a->get_meta( '_tsmx_reportado' ) + 72 * HOUR_IN_SECONDS ) ) < 5 );
+ver( 'programa la cancelación por pago no confirmado', false !== as_next_scheduled_action( TSMX_Vencimiento::HOOK, array( 'order_id' => $a->get_id() ), TSMX_Vencimiento::GRUPO ) );
 ver( 'guarda la clave en mayúsculas', $K === $a->get_meta( '_tsmx_rastreo' ) );
 ver( 'guarda el banco emisor', '' !== $a->get_meta( '_tsmx_banco_emisor' ) );
 ver( 'sin aviso de repetida (el pedido bacs con la misma clave no cuenta)', '' === $a->get_meta( '_tsmx_rastreo_repetido' ) );
@@ -214,12 +244,13 @@ $correo = $GLOBALS['correos'][ $n ] ?? array();
 ver( 'corrección: la tienda recibe un correo con las dos claves', isset( $correo['subject'], $correo['message'] ) && str_contains( $correo['subject'], 'corrected' ) && str_contains( $correo['message'], 'BIENESCRITA01' ) && str_contains( $correo['message'], 'MALESCRITA01' ) );
 ver( 'corrección: el pedido sigue en espera', $c->has_status( 'on-hold' ) );
 // Corregir hacia una clave ya usada en otro pedido marca el aviso de repetida; corregirla de nuevo lo quita.
+// La clave «única» lleva $K: la corrida de CPT ve también los pedidos de la corrida de HPOS.
 reportar( $c, $K, array( 'post' => array( 'tsmx_corregir' => '1' ) ) );
 ver( 'corrección: a una clave repetida, se marca', '#' . $a->get_order_number() === wc_get_order( $c->get_id() )->get_meta( '_tsmx_rastreo_repetido' ) );
-reportar( wc_get_order( $c->get_id() ), 'UNICA0000001', array( 'post' => array( 'tsmx_corregir' => '1' ) ) );
+reportar( wc_get_order( $c->get_id() ), $K . 'UNICA', array( 'post' => array( 'tsmx_corregir' => '1' ) ) );
 $c = wc_get_order( $c->get_id() );
 ver( 'corrección: a una clave única, se quita la marca de repetida', '' === $c->get_meta( '_tsmx_rastreo_repetido' ) && 3 === (int) $c->get_meta( '_tsmx_correcciones' ) );
-ver( 'corrección: la cuarta se ignora', 'SIN REDIRECT' === reportar( $c, 'CUARTA000001', array( 'post' => array( 'tsmx_corregir' => '1' ) ) ) && 'UNICA0000001' === wc_get_order( $c->get_id() )->get_meta( '_tsmx_rastreo' ) );
+ver( 'corrección: la cuarta se ignora', 'SIN REDIRECT' === reportar( $c, 'CUARTA000001', array( 'post' => array( 'tsmx_corregir' => '1' ) ) ) && $K . 'UNICA' === wc_get_order( $c->get_id() )->get_meta( '_tsmx_rastreo' ) );
 ob_start();
 TSMX_Pago_Reportado::formulario( wc_get_order( $c->get_id() ), true );
 ver( 'corrección: agotadas las correcciones ya no se ofrece', ! str_contains( ob_get_clean(), 'tsmx-corregir' ) );
@@ -232,6 +263,45 @@ ver( 'corrección: un pedido ya confirmado no se puede corregir', 'SIN REDIRECT'
 
 TSMX_Vencimiento::cancelar_si_no_pagado( $a->get_id() );
 ver( 'con pago reportado no se cancela', wc_get_order( $a->get_id() )->has_status( 'on-hold' ) );
+
+// Pago reportado que la tienda no confirma: se cancela al vencer el segundo plazo.
+$v = pedido( $prod );
+$gw->process_payment( $v->get_id() );
+$filtro = function () { return 'pagos@example.test'; };
+add_filter( 'tsmx_destinatario_aviso_pago', $filtro );
+$n = count( $GLOBALS['correos'] );
+reportar( wc_get_order( $v->get_id() ), 'SINCONFIRMAR01' );
+remove_filter( 'tsmx_destinatario_aviso_pago', $filtro );
+ver( 'el filtro tsmx_destinatario_aviso_pago cambia el destinatario', isset( $GLOBALS['correos'][ $n ]['to'] ) && 'pagos@example.test' === $GLOBALS['correos'][ $n ]['to'] );
+$v = wc_get_order( $v->get_id() );
+$v->update_meta_data( '_tsmx_vence_reporte', time() - 10 );
+$v->save();
+TSMX_Vencimiento::cancelar_si_no_pagado( $v->get_id() );
+$v = wc_get_order( $v->get_id() );
+$notas = implode( ' | ', wp_list_pluck( wc_get_order_notes( array( 'order_id' => $v->get_id() ) ), 'content' ) );
+ver( 'pago reportado sin confirmar a tiempo: se cancela con nota', $v->has_status( 'cancelled' ) && str_contains( $notas, 'was not confirmed within' ) );
+// Aviso guardado antes de la 0.2.7 (sin plazo): no se cancela de golpe; el plazo cuenta desde ahora.
+$w = pedido( $prod );
+$gw->process_payment( $w->get_id() );
+reportar( wc_get_order( $w->get_id() ), 'ANTIGUO000001' );
+$w = wc_get_order( $w->get_id() );
+$w->delete_meta_data( '_tsmx_vence_reporte' );
+$w->update_meta_data( '_tsmx_reportado', time() - 30 * DAY_IN_SECONDS );
+$w->save();
+TSMX_Vencimiento::cancelar_si_no_pagado( $w->get_id() );
+$w = wc_get_order( $w->get_id() );
+ver( 'aviso sin plazo guardado: sigue en espera y recibe plazo desde ahora', $w->has_status( 'on-hold' ) && abs( (int) $w->get_meta( '_tsmx_vence_reporte' ) - ( time() + 72 * HOUR_IN_SECONDS ) ) < 60 );
+// Con 0 horas para confirmar se conserva el comportamiento anterior: nunca se cancela un pedido con pago reportado.
+$ajustes_respaldo = get_option( 'woocommerce_spei_mx_settings' );
+update_option( 'woocommerce_spei_mx_settings', array_merge( (array) $ajustes_respaldo, array( 'horas_confirmar' => '0' ) ) );
+ver( 'horas para confirmar en 0: sin plazo', 0 === TSMX_Vencimiento::plazo_reporte( time() ) );
+$z = pedido( $prod );
+$gw->process_payment( $z->get_id() );
+reportar( wc_get_order( $z->get_id() ), 'NUNCACANCELA1' );
+TSMX_Vencimiento::cancelar_si_no_pagado( $z->get_id() );
+ver( 'horas para confirmar en 0: el pedido reportado no se cancela', '' === (string) wc_get_order( $z->get_id() )->get_meta( '_tsmx_vence_reporte' ) || 0 === (int) wc_get_order( $z->get_id() )->get_meta( '_tsmx_vence_reporte' ) );
+ver( '… y sigue en espera', wc_get_order( $z->get_id() )->has_status( 'on-hold' ) );
+update_option( 'woocommerce_spei_mx_settings', $ajustes_respaldo );
 
 // Clave repetida (comprobante reciclado).
 $b = pedido( $prod );
