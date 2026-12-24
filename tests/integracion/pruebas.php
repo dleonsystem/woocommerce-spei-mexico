@@ -326,6 +326,23 @@ TSMX_Pago_Reportado::contenido_caja( wc_get_order( $sin->get_id() ) );
 ver( 'sin pago reportado: la caja no menciona la Pro', ! str_contains( ob_get_clean(), 'tsmx-pro-pista' ) );
 ver( 'el pedido original no se modifica', '' === wc_get_order( $a->get_id() )->get_meta( '_tsmx_rastreo_repetido' ) );
 
+// ---------------------------------------------------------------- Centavos únicos.
+ver( 'centavos únicos apagados por omisión: el pedido conserva su total', 0 === (int) wc_get_order( $z->get_id() )->get_meta( '_tsmx_centavos' ) );
+$gw->settings['centavos_unicos'] = 'yes';
+$u1 = pedido( $prod );
+$base = (float) $u1->get_total();
+$gw->process_payment( $u1->get_id() );
+$u1 = wc_get_order( $u1->get_id() );
+$c1 = (int) $u1->get_meta( '_tsmx_centavos' );
+ver( 'centavos únicos: descuenta entre 1 y 99 centavos', $c1 >= 1 && $c1 <= 99 );
+ver( '… el total baja exactamente esos centavos', abs( $base - $c1 / 100 - (float) $u1->get_total() ) < 0.001 );
+ver( '… y el cliente ve el monto ajustado', abs( (float) $gw->datos_pago( $u1 )['monto'] - (float) $u1->get_total() ) < 0.001 );
+$u2 = pedido( $prod );
+$gw->process_payment( $u2->get_id() );
+$u2 = wc_get_order( $u2->get_id() );
+ver( 'centavos únicos: dos pedidos del mismo producto quedan con montos distintos', abs( (float) $u1->get_total() - (float) $u2->get_total() ) > 0.001 );
+$gw->settings['centavos_unicos'] = 'no';
+
 // ---------------------------------------------------------------- Petición de reseña.
 delete_option( TSMX_Resena::OPCION );
 foreach ( array( $a, $b ) as $o ) {
