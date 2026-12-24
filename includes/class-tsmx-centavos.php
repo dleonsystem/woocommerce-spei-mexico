@@ -49,20 +49,28 @@ class TSMX_Centavos {
 	 * @return int Centavos descontados.
 	 */
 	public static function aplicar( $order ) {
-		if ( (int) $order->get_meta( '_tsmx_centavos' ) > 0 ) {
-			return (int) $order->get_meta( '_tsmx_centavos' );
+		$nombre = __( 'SPEI identification adjustment', 'lion-systems-bank-transfers-for-spei' );
+		foreach ( $order->get_fees() as $f ) {
+			if ( $f->get_name() === $nombre ) {
+				return (int) $order->get_meta( '_tsmx_centavos' ); // Ya aplicado en este pedido.
+			}
 		}
 		$otros = wc_get_orders(
 			array(
-				'status'         => array( 'on-hold' ),
+				// También los pendientes: dos checkouts simultáneos aún no están «en espera».
+				'status'         => array( 'on-hold', 'pending' ),
 				'payment_method' => TSMX_Gateway::ID,
-				'limit'          => 500,
+				'limit'          => -1,
 				'exclude'        => array( $order->get_id() ),
 				'return'         => 'objects',
 			)
 		);
 		$ocupados = array();
 		foreach ( $otros as $o ) {
+			// Los pendientes sólo cuentan si son de la última hora (checkouts en curso, no carritos abandonados).
+			if ( $o->has_status( 'pending' ) && ( ! $o->get_date_created() || $o->get_date_created()->getTimestamp() < time() - HOUR_IN_SECONDS ) ) {
+				continue;
+			}
 			$ocupados[] = $o->get_total();
 		}
 		$c = self::elegir( $order->get_total(), $ocupados, $order->get_id() );
@@ -70,12 +78,15 @@ class TSMX_Centavos {
 			return 0;
 		}
 		$cargo = new WC_Order_Item_Fee();
-		$cargo->set_name( __( 'SPEI identification adjustment', 'lion-systems-bank-transfers-for-spei' ) );
+		$cargo->set_name( $nombre );
 		$cargo->set_amount( -$c / 100 );
 		$cargo->set_total( -$c / 100 );
 		$cargo->set_tax_status( 'none' );
+		$total = round( (float) $order->get_total() - $c / 100, 2 );
 		$order->add_item( $cargo );
-		$order->calculate_totals( false );
+		// Sin recalcular: así el total es exactamente el del carrito menos los centavos, aunque haya
+		// impuestos incluidos, redondeos o extensiones que ajustan el total sin línea propia.
+		$order->set_total( $total );
 		$order->update_meta_data( '_tsmx_centavos', $c );
 		$order->save();
 		return $c;
