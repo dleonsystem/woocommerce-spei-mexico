@@ -132,6 +132,13 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 					'step' => '1',
 				),
 			),
+			'centavos_unicos' => array(
+				'title'       => __( 'Unique cents', 'lion-systems-bank-transfers-for-spei' ),
+				'type'        => 'checkbox',
+				'label'       => __( 'Give each SPEI order a discount of 1 to 99 cents so its amount is unique', 'lion-systems-bank-transfers-for-spei' ),
+				'description' => __( 'You can then identify each deposit by its exact amount in your bank statement, even if the customer does not type the payment concept. The customer pays a few cents less, never more.', 'lion-systems-bank-transfers-for-spei' ),
+				'default'     => 'no',
+			),
 			'instrucciones' => array(
 				'title'       => __( 'Additional instructions (optional)', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'textarea',
@@ -329,6 +336,9 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 		$order->update_meta_data( '_tsmx_clabe', TSMX_Clabe::normalizar( $this->get_option( 'clabe' ) ) );
 		$order->update_meta_data( '_tsmx_banco', $this->nombre_banco( $this->get_option( 'clabe' ) ) );
 		$order->update_meta_data( '_tsmx_beneficiario', (string) $this->get_option( 'beneficiario' ) );
+		if ( 'yes' === $this->get_option( 'centavos_unicos', 'no' ) ) {
+			TSMX_Centavos::aplicar( $order );
+		}
 
 		$vence = 0;
 		if ( $horas > 0 ) {

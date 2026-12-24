@@ -4,7 +4,7 @@ Tags: spei, clabe, transferencia bancaria, bank transfer, comprobante de pago
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.7
+Stable tag: 0.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,10 @@ Each order has its own payment concept ("Order" plus the order number) and the e
 
 Yes. In the settings you choose from 0 to 720 hours; with 0, orders are never cancelled automatically. Meanwhile the order stays "On hold" and stock is reserved. If the customer reports the tracking key before the deadline, the order is not cancelled at that deadline and you get an email; you then have the "Hours to confirm a reported payment" (72 by default, 0 = never cancel) to verify it and mark it as paid. Dates and deadlines use central Mexico time, the time SPEI runs on. A sale paid on a weekend is not lost, even if you check it on Monday.
 
+= My customers forget to type the payment concept. How do I know which deposit is which? =
+
+Turn on "Unique cents" in the SPEI transfer settings. Each order on hold gets a discount of 1 to 99 cents, so its amount is unique (for example $1,249.63 instead of $1,250.00) and the deposit in your bank statement points to a single order. The customer pays a few cents less, never more.
+
 = What happens if a customer pays after the order was cancelled? =
 
 The order stays cancelled and the stock is released. You can reactivate it by changing its status manually.
@@ -126,6 +130,9 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 8. Order notes after an automatic cancellation: the unpaid order is cancelled and stock is released.
 
 == Changelog ==
+
+= 0.2.8 =
+* New: optional "Unique cents" setting. Each SPEI order gets a discount of 1 to 99 cents so no two orders on hold have the same amount. You can then recognise each deposit in your bank statement by its exact amount, even if the customer did not type the payment concept. The customer always pays a few cents less, never more. Off by default.
 
 = 0.2.7 =
 * Fix: the "payment reported" email now goes to the recipient of WooCommerce's "New order" email (or the site admin email) instead of the "From" address, which is often a no-reply mailbox. Developers can change it with the `tsmx_destinatario_aviso_pago` filter.

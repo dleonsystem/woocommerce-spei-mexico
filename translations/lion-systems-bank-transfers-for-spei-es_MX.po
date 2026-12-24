@@ -292,3 +292,15 @@ msgstr "Cancelado automáticamente: el cliente reportó un pago SPEI (clave de r
 #, php-format
 msgid "Not cancelled automatically because the customer reported an SPEI payment. Verify it in Banxico's CEP. If it is not confirmed, the order will be cancelled on %s."
 msgstr "No se canceló automáticamente porque el cliente reportó un pago SPEI. Valídalo en el CEP de Banxico. Si no se confirma, el pedido se cancelará el %s."
+
+msgid "Unique cents"
+msgstr "Centavos únicos"
+
+msgid "Give each SPEI order a discount of 1 to 99 cents so its amount is unique"
+msgstr "Dar a cada pedido SPEI un descuento de 1 a 99 centavos para que su monto sea único"
+
+msgid "You can then identify each deposit by its exact amount in your bank statement, even if the customer does not type the payment concept. The customer pays a few cents less, never more."
+msgstr "Así identificas cada depósito por su monto exacto en tu estado de cuenta, aunque el cliente no escriba el concepto de pago. El cliente paga unos centavos menos, nunca más."
+
+msgid "SPEI identification adjustment"
+msgstr "Ajuste de identificación SPEI"
