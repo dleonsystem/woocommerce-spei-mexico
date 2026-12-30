@@ -148,9 +148,9 @@ class TSMX_Gateway extends WC_Payment_Gateway {
 		);
 		if ( ! class_exists( 'TSMXP_Lotes' ) ) {
 			$this->form_fields['tsmx_pro'] = array(
-				'title'       => __( 'Many SPEI orders?', 'lion-systems-bank-transfers-for-spei' ),
+				'title'       => __( 'Tired of matching deposits by hand?', 'lion-systems-bank-transfers-for-spei' ),
 				'type'        => 'title',
-				'description' => esc_html__( 'Lion Systems SPEI Pro validates the reported payments in batch with Banxico’s CEP and marks the confirmed orders as paid.', 'lion-systems-bank-transfers-for-spei' )
+				'description' => esc_html__( 'Lion Systems SPEI Pro reads the movements file you download from your online banking (CSV) or Banxico’s CEP receipts and marks the matching orders as paid, from the first payment.', 'lion-systems-bank-transfers-for-spei' )
 					. ' <a href="' . esc_url( 'https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=plugin&utm_medium=ajustes&utm_campaign=spei-pro' ) . '" target="_blank" rel="noopener noreferrer">'
 					. esc_html__( 'Learn more', 'lion-systems-bank-transfers-for-spei' ) . '</a>'
 					. '<br>' . esc_html__( 'Prefer that we set it up for you? SPEI ready in 48 hours, with a real test and training.', 'lion-systems-bank-transfers-for-spei' )

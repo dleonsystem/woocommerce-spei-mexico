@@ -4,7 +4,7 @@ Tags: spei, clabe, transferencia bancaria, bank transfer, comprobante de pago
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.8
+Stable tag: 0.2.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,13 +35,15 @@ WooCommerce ships with "Direct bank transfer", but it is designed around IBAN an
 
 The method is only offered at checkout when the store currency is Mexican pesos (MXN).
 
-**Lion Systems SPEI Pro: confirm SPEI payments with Banxico's CEP (optional paid add-on)**
+**Lion Systems SPEI Pro: match deposits with your orders (optional paid add-on)**
 
-Everything above is free and stays free. If you receive many SPEI payments a day, the separate Pro add-on confirms them against Banxico's CEP in batches instead of one by one:
+Everything above is free and stays free. The separate Pro add-on marks the paid orders for you, from the first payment, in three ways:
 
-* Builds the file with all reported payments (up to 500) for Banxico's batch CEP lookup.
-* You upload the ZIP that Banxico returns, and orders whose receipt matches the amount and your CLABE are marked as paid. The rest stay on hold with a note.
-* It uses Banxico's public service as described in its operating guide and never logs into Banxico for you.
+* Bank statement: upload the movements file (CSV) you download from your online banking. An order on hold is marked as paid when a deposit has its exact amount and its order number in the description, or its unique-cents amount. Doubtful deposits are left for you to review.
+* Banxico's CEP, one payment: upload the CEP receipt (XML) of the transfer.
+* Banxico's CEP, many payments: it builds the file with up to 500 reported payments for Banxico's batch lookup, and you upload the ZIP that Banxico returns.
+
+With CEP receipts, an order is only marked as paid when the receipt matches the tracking key, date, CLABE, amount and order number. The rest stay on hold with a note. It never logs into your bank or into Banxico for you.
 
 The Pro add-on is sold separately ($690 MXN + VAT per store per year) at [lionsystems.com.mx](https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=wporg&utm_medium=readme&utm_campaign=spei-pro). This free plugin never limits features or shows ads to push it.
 
@@ -66,7 +68,11 @@ SPEI is only shown when three things are true: the store currency is Mexican pes
 
 The free plugin does not connect to your bank: the customer reports the tracking key and you verify the transfer in Banxico's CEP with one click from the order, then change the order to "Processing".
 
-The optional Pro add-on confirms SPEI payments with Banxico's CEP in batches: it builds the lookup file with up to 500 reported payments, you upload the ZIP that Banxico returns, and every order whose receipt matches the amount and your CLABE is marked as paid. It never logs into your bank or into Banxico for you.
+The optional Pro add-on marks the paid orders for you: you upload your bank's movements file (CSV) or Banxico's CEP receipts (one XML, or the ZIP of a batch of up to 500 payments), and every order whose deposit or receipt matches is marked as paid. With CEP receipts it checks the tracking key, date, CLABE, amount and order number. It never logs into your bank or into Banxico for you.
+
+= Can it reconcile deposits with my bank statement? =
+
+Not in this free plugin: it gives you what you need to recognise each deposit (the order number as payment concept and the optional unique cents). The optional Lion Systems SPEI Pro add-on reads the movements file (CSV) from your online banking and marks as paid the orders on hold whose deposit has the exact amount and the order number, or the unique-cents amount. It does not connect to your bank.
 
 = Can I verify many payments at once? =
 
@@ -130,6 +136,10 @@ It only displays a link to Banco de México's public CEP (Comprobante Electróni
 8. Order notes after an automatic cancellation: the unpaid order is cancelled and stock is released.
 
 == Changelog ==
+
+= 0.2.9 =
+* Settings and order screen: the note about the optional Pro add-on describes what it does today (bank statement and CEP receipts, from the first payment). It is still shown only when Pro is not installed.
+* Readme: updated description of the Pro add-on and a new FAQ about reconciling deposits with the bank statement.
 
 = 0.2.8 =
 * New: optional "Unique cents" setting. Each SPEI order gets a discount of 1 to 99 cents so no two orders on hold have the same amount. You can then recognise each deposit in your bank statement by its exact amount, even if the customer did not type the payment concept. The customer always pays a few cents less, never more. Off by default.

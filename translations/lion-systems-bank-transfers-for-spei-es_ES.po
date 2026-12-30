@@ -207,11 +207,11 @@ msgstr "Elige tu banco"
 msgid "For example: BBVA, Banorte, Santander. If empty, it is taken from your CLABE."
 msgstr "Ejemplo: BBVA, Banorte, Santander. Si lo dejas vacío, se toma de tu CLABE."
 
-msgid "Many SPEI orders?"
-msgstr "¿Muchos pedidos por SPEI?"
+msgid "Tired of matching deposits by hand?"
+msgstr "¿Cansado de conciliar depósitos a mano?"
 
-msgid "Lion Systems SPEI Pro validates the reported payments in batch with Banxico’s CEP and marks the confirmed orders as paid."
-msgstr "Lion Systems SPEI Pro valida por lotes con el CEP de Banxico los pagos notificados y marca como pagados los pedidos confirmados."
+msgid "Lion Systems SPEI Pro reads the movements file you download from your online banking (CSV) or Banxico’s CEP receipts and marks the matching orders as paid, from the first payment."
+msgstr "Lion Systems SPEI Pro lee el archivo de movimientos que descargas de tu banca en línea (CSV) o los comprobantes CEP de Banxico y marca como pagados los pedidos que coinciden, desde el primer pago."
 
 msgid "Learn more"
 msgstr "Más información"
@@ -304,3 +304,9 @@ msgstr "Así identificas cada ingreso por su importe exacto en tu extracto, aunq
 
 msgid "SPEI identification adjustment"
 msgstr "Ajuste de identificación SPEI"
+
+msgid "No time to check each payment? Lion Systems SPEI Pro matches your bank statement (CSV) or Banxico's CEP receipts with your orders and marks the paid ones."
+msgstr "¿Sin tiempo para revisar cada pago? Lion Systems SPEI Pro coteja el estado de cuenta de tu banco (CSV) o los comprobantes CEP de Banxico con tus pedidos y marca los pagados."
+
+msgid "See SPEI Pro"
+msgstr "Ver SPEI Pro"

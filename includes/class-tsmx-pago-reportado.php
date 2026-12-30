@@ -511,7 +511,7 @@ final class TSMX_Pago_Reportado {
 		// Justo cuando toca validar a mano: una línea discreta sobre la Pro (solo si no está instalada).
 		if ( ! class_exists( 'TSMXP_Lotes' ) ) {
 			echo '<p class="tsmx-pro-pista" style="color:#646970;font-size:12px">'
-				. esc_html__( 'Checking many SPEI payments one by one? Lion Systems SPEI Pro confirms them in batches against Banxico\'s CEP and marks the matching orders as paid.', 'lion-systems-bank-transfers-for-spei' )
+				. esc_html__( 'No time to check each payment? Lion Systems SPEI Pro matches your bank statement (CSV) or Banxico\'s CEP receipts with your orders and marks the paid ones.', 'lion-systems-bank-transfers-for-spei' )
 				. ' <a href="' . esc_url( 'https://www.lionsystems.com.mx/plugins/spei-woocommerce?utm_source=plugin&utm_medium=pedido&utm_campaign=spei-pro' ) . '" target="_blank" rel="noopener noreferrer">'
 				. esc_html__( 'See SPEI Pro', 'lion-systems-bank-transfers-for-spei' ) . '</a></p>';
 		}
